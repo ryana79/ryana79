@@ -5,6 +5,7 @@ export const ADMIN_NAV: { href: string; label: string; icon: typeof Gauge; capab
   { href: "/admin", label: "Overview", icon: LayoutDashboard, capability: "dashboard.view", group: "Overview" },
   { href: "/admin/events", label: "Events", icon: CalendarDays, capability: "events.manage", group: "Operations" },
   { href: "/admin/registrations", label: "Registrations", icon: ClipboardList, capability: "registrations.view", group: "Operations" },
+  { href: "/admin/turkey-bowl", label: "Turkey Bowl cards", icon: ClipboardList, capability: "registrations.view", group: "Operations" },
   { href: "/admin/athletes", label: "Athletes", icon: Users, capability: "athletes.view", group: "Athletes & Performance" },
   { href: "/admin/imports", label: "Imports", icon: Import, capability: "imports.manage", group: "Athletes & Performance" },
   { href: "/admin/results", label: "Results", icon: Gauge, capability: "results.enter", group: "Athletes & Performance" },
