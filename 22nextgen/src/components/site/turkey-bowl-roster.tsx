@@ -20,7 +20,7 @@ export type RosterCard = {
 
 const STATS = [
   { slug: "forty_yard_dash", label: "40" },
-  { slug: "shuttle_5_10_5", label: "Shuttle" },
+  { slug: "shuttle_5_10_5", label: "5-10-5" },
   { slug: "vertical_jump", label: "Vert" },
   { slug: "broad_jump", label: "Broad" },
 ] as const;
@@ -72,11 +72,11 @@ export function TurkeyBowlRoster({ cards }: { cards: RosterCard[] }) {
                   <div className="flex min-w-0 flex-1 flex-col">
                     <h3 className="font-display text-2xl font-extrabold uppercase leading-none">{card.name}</h3>
                     <p className="mt-1 truncate text-sm text-white/55">{detail || "22 NEXT GEN"}</p>
-                    <dl className="mt-auto grid grid-cols-4 gap-1 pt-3">
+                    <dl className="mt-auto grid grid-cols-2 gap-x-3 gap-y-1 pt-3">
                       {STATS.map((stat) => (
-                        <div key={stat.slug}>
+                        <div key={stat.slug} className="min-w-0">
                           <dt className="text-[10px] uppercase tracking-wider text-white/40">{stat.label}</dt>
-                          <dd className="font-display text-sm font-bold leading-tight sm:text-base">{statText(bySlug.get(stat.slug))}</dd>
+                          <dd className="truncate font-display text-sm font-bold leading-tight">{statText(bySlug.get(stat.slug))}</dd>
                         </div>
                       ))}
                     </dl>
