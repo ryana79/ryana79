@@ -33,7 +33,7 @@ export function PlayerCard({ athlete, metrics }: { athlete: AthleteRow; metrics:
               {metrics.slice(0, 4).map((m) => (
                 <div key={m.slug} className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2">
                   <dt className="text-[10px] uppercase tracking-wider text-white/45">{m.name}</dt>
-                  <dd className="font-display text-xl font-bold">{formatMeasurement(m.value, m.unit, m.decimals)}</dd>
+                  <dd className="font-display text-xl font-bold">{m.slug === "broad_jump" ? formatHeight(m.value) : formatMeasurement(m.value, m.unit, m.decimals)}</dd>
                 </div>
               ))}
             </dl>

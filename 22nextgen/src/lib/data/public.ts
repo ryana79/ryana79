@@ -195,6 +195,22 @@ export async function getBestMetrics(athleteIds: string[]) {
   });
 }
 
+export async function getTurkeyBowlCards() {
+  const empty = { athletes: [] as AthleteRow[], metrics: new Map<string, { slug: string; name: string; unit: string; decimals: number; value: number }[]>() };
+  return safe("turkey-bowl-cards", empty, async () => {
+    const { data: event } = await db().from("events").select("id").eq("slug", "turkey-bowl").maybeSingle();
+    if (!event) return empty;
+    const { data, error } = await db()
+      .from("event_participation")
+      .select(`athlete:athletes!inner(${ATHLETE_PUBLIC_COLUMNS})`)
+      .eq("event_id", event.id);
+    if (error) throw error;
+    const athletes = ((data ?? []) as unknown as { athlete: AthleteRow }[]).map((row) => row.athlete).sort((a, b) => athleteName(a).localeCompare(athleteName(b)));
+    const metrics = await getBestMetrics(athletes.map((athlete) => athlete.id));
+    return { athletes, metrics };
+  });
+}
+
 export async function getFeaturedAthletes(limit = 4) {
   return safe("featured-athletes", { athletes: [] as AthleteRow[], metrics: new Map<string, { slug: string; name: string; unit: string; decimals: number; value: number }[]>() }, async () => {
     const { data, error } = await db()

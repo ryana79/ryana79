@@ -9,7 +9,10 @@ import { TurkeyBowlArt } from "./turkey-bowl-art";
 import { TurkeyBowlMobileBar } from "./turkey-bowl-bar";
 import { eventJsonLd, jsonLdString } from "@/lib/seo";
 import { LOMBARDI_DIRECTIONS_URL, TURKEY_BOWL_COPY, TURKEY_BOWL_DIVISIONS, TURKEY_BOWL_SPONSORS } from "@/lib/events/turkey-bowl";
-import type { EventRow } from "@/lib/types";
+import { PlayerCard } from "./player-card";
+import type { AthleteRow, EventRow } from "@/lib/types";
+
+type CardMetric = { slug: string; name: string; unit: string; decimals: number; value: number };
 
 const EXPECT = [
   { title: "Testing", body: TURKEY_BOWL_COPY.expect[0] },
@@ -18,7 +21,7 @@ const EXPECT = [
   { title: "Every athlete", body: TURKEY_BOWL_COPY.expect[3] },
 ] as const;
 
-export function TurkeyBowlPage({ event }: { event: EventRow }) {
+export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?: { athlete: AthleteRow; metrics: CardMetric[] }[] }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(eventJsonLd(event)) }} />
@@ -46,7 +49,7 @@ export function TurkeyBowlPage({ event }: { event: EventRow }) {
               <li className="flex items-start gap-2"><Users className="mt-0.5 size-4 shrink-0 text-brand" />{TURKEY_BOWL_COPY.gradesLabel}</li>
             </ul>
             <div className="mt-5 grid gap-2 sm:flex sm:flex-wrap">
-              <ButtonLink href="#check-in" size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">View Check-In Schedule</ButtonLink>
+              <ButtonLink href={cards.length ? "#player-cards" : "#check-in"} size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">{cards.length ? "View Player Cards" : "View Check-In Schedule"}</ButtonLink>
               <ButtonLink href={LOMBARDI_DIRECTIONS_URL} external variant="outline" size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">
                 Get Directions <ExternalLink className="size-4" />
               </ButtonLink>
@@ -83,6 +86,22 @@ export function TurkeyBowlPage({ event }: { event: EventRow }) {
             <ButtonLink href="#future-events" variant="outline" size="md" className="h-12 w-full sm:w-auto">Get Notified About Future Events</ButtonLink>
           </div>
         </section>
+
+        {cards.length ? (
+          <section id="player-cards" aria-labelledby="cards-heading" className="scroll-mt-24 mt-14 sm:mt-16">
+            <h2 id="cards-heading" className="display-xl text-4xl sm:text-5xl">Player cards</h2>
+            <p className="mt-3 max-w-2xl text-sm text-white/60 sm:text-base">Verified Turkey Bowl combine results. Broad jump is shown in feet and inches.</p>
+            <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {cards.map(({ athlete, metrics }) => (
+                <li key={athlete.id}>
+                  <Link href={`/athletes/${athlete.slug}`} className="block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+                    <PlayerCard athlete={athlete} metrics={metrics} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section aria-labelledby="expect-heading" className="mt-14 sm:mt-16">
           <h2 id="expect-heading" className="display-xl text-4xl sm:text-5xl">What to expect</h2>
