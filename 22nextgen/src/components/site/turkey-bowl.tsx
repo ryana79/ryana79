@@ -9,7 +9,8 @@ import { TurkeyBowlArt } from "./turkey-bowl-art";
 import { TurkeyBowlMobileBar } from "./turkey-bowl-bar";
 import { eventJsonLd, jsonLdString } from "@/lib/seo";
 import { LOMBARDI_DIRECTIONS_URL, TURKEY_BOWL_COPY, TURKEY_BOWL_DIVISIONS, TURKEY_BOWL_SPONSORS } from "@/lib/events/turkey-bowl";
-import { PlayerCard } from "./player-card";
+import { TurkeyBowlRoster, type RosterCard } from "./turkey-bowl-roster";
+import { athleteName } from "@/lib/format";
 import type { AthleteRow, EventRow } from "@/lib/types";
 
 type CardMetric = { slug: string; name: string; unit: string; decimals: number; value: number };
@@ -21,7 +22,20 @@ const EXPECT = [
   { title: "Every athlete", body: TURKEY_BOWL_COPY.expect[3] },
 ] as const;
 
+function rosterCards(cards: { athlete: AthleteRow; metrics: CardMetric[] }[]): RosterCard[] {
+  return cards.map(({ athlete, metrics }) => ({
+    id: athlete.id,
+    slug: athlete.slug,
+    name: athleteName(athlete),
+    position: athlete.primary_position,
+    team: athlete.team,
+    image: athlete.profile_image_path,
+    metrics: metrics.map((metric) => ({ slug: metric.slug, value: metric.value, unit: metric.unit, decimals: metric.decimals })),
+  }));
+}
+
 export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?: { athlete: AthleteRow; metrics: CardMetric[] }[] }) {
+  const roster = rosterCards(cards);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(eventJsonLd(event)) }} />
@@ -49,9 +63,9 @@ export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?:
               <li className="flex items-start gap-2"><Users className="mt-0.5 size-4 shrink-0 text-brand" />{TURKEY_BOWL_COPY.gradesLabel}</li>
             </ul>
             <div className="mt-5 grid gap-2 sm:flex sm:flex-wrap">
-              <ButtonLink href={cards.length ? "#player-cards" : "#check-in"} size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">{cards.length ? "View Player Cards" : "View Check-In Schedule"}</ButtonLink>
-              <ButtonLink href={LOMBARDI_DIRECTIONS_URL} external variant="outline" size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">
-                Get Directions <ExternalLink className="size-4" />
+              <ButtonLink href={roster.length ? "#player-cards" : "#event-info"} size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">{roster.length ? "Find a Player" : "View Check-In Schedule"}</ButtonLink>
+              <ButtonLink href={roster.length ? "#event-info" : LOMBARDI_DIRECTIONS_URL} external={!roster.length} variant="outline" size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">
+                {roster.length ? "Event Info" : "Get Directions"} {roster.length ? null : <ExternalLink className="size-4" />}
               </ButtonLink>
             </div>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">{TURKEY_BOWL_COPY.intro}</p>
@@ -61,6 +75,17 @@ export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?:
       </header>
 
       <Section className="!pb-28 !pt-8 sm:!pb-20 sm:!pt-14 md:!pb-24">
+        {roster.length ? (
+          <section id="player-cards" aria-labelledby="cards-heading" className="scroll-mt-24">
+            <h2 id="cards-heading" className="display-xl text-4xl sm:text-5xl">Player cards</h2>
+            <p className="mt-3 max-w-2xl text-sm text-white/60 sm:text-base">Search the roster, then open a player for the full card. Times are in seconds. Jumps are in inches, and the broad jump is in feet.</p>
+            <div className="mt-5">
+              <TurkeyBowlRoster cards={roster} />
+            </div>
+          </section>
+        ) : null}
+
+        <div id="event-info" className={roster.length ? "mt-16 scroll-mt-24" : ""}>
         <section id="check-in" aria-labelledby="check-in-heading" className="scroll-mt-24">
           <h2 id="check-in-heading" className="display-xl text-4xl sm:text-5xl">Check-in schedule</h2>
           <p className="mt-3 max-w-2xl text-sm text-white/60 sm:text-base">{TURKEY_BOWL_COPY.scheduleNote}</p>
@@ -82,26 +107,11 @@ export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?:
               </article>
             ))}
           </div>
-          <div className="mt-4">
+          <div className="mt-4 grid gap-2 sm:flex">
+            <ButtonLink href={LOMBARDI_DIRECTIONS_URL} external variant="outline" size="md" className="h-12 w-full sm:w-auto">Get Directions <ExternalLink className="size-4" /></ButtonLink>
             <ButtonLink href="#future-events" variant="outline" size="md" className="h-12 w-full sm:w-auto">Get Notified About Future Events</ButtonLink>
           </div>
         </section>
-
-        {cards.length ? (
-          <section id="player-cards" aria-labelledby="cards-heading" className="scroll-mt-24 mt-14 sm:mt-16">
-            <h2 id="cards-heading" className="display-xl text-4xl sm:text-5xl">Player cards</h2>
-            <p className="mt-3 max-w-2xl text-sm text-white/60 sm:text-base">Verified Turkey Bowl combine results. Broad jump is shown in feet and inches.</p>
-            <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {cards.map(({ athlete, metrics }) => (
-                <li key={athlete.id}>
-                  <Link href={`/athletes/${athlete.slug}`} className="block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
-                    <PlayerCard athlete={athlete} metrics={metrics} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
 
         <section aria-labelledby="expect-heading" className="mt-14 sm:mt-16">
           <h2 id="expect-heading" className="display-xl text-4xl sm:text-5xl">What to expect</h2>
@@ -148,9 +158,10 @@ export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?:
             />
           </div>
         </section>
+        </div>
       </Section>
 
-      <TurkeyBowlMobileBar />
+      <TurkeyBowlMobileBar cards={roster.length > 0} />
     </>
   );
 }

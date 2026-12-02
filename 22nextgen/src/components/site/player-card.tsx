@@ -17,8 +17,8 @@ export function PlayerCard({ athlete, metrics }: { athlete: AthleteRow; metrics:
           <span><span className="text-brand">22</span> NEXT GEN</span>
           <span className="text-white/60">{athlete.graduation_year ? `CLASS OF ${athlete.graduation_year}` : "ATHLETE"}</span>
         </div>
-        <div className="relative mx-5 mt-3 aspect-[4/4.4] overflow-hidden rounded-xl">
-          <MediaImage path={athlete.profile_image_path} alt={name} sizes="384px" priority />
+        <div className="relative mx-5 mt-3 aspect-[4/5] overflow-hidden rounded-xl">
+          <MediaImage path={athlete.profile_image_path} alt={name} sizes="384px" priority className="object-cover object-top" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0d14] via-transparent to-transparent" aria-hidden />
           {athlete.primary_position ? (
             <div className="absolute right-3 top-3 rounded-md bg-brand px-3 py-1 font-display text-xl font-extrabold">{athlete.primary_position}</div>
