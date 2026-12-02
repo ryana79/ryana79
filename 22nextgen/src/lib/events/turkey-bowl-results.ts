@@ -160,6 +160,18 @@ export const TURKEY_BOWL_MARKS: TurkeyBowlMark[] = [
   { name: "Kyle Schifter", aliases: ["Kyle Schifter"], group: "A3", broad: ["6'8"], forty: [5.54], vertical: [18.8], shuttle: [4.82] },
   { name: "George Tenezaca", group: "A3", broad: ["5'10"], forty: [5.84], vertical: [16.0], shuttle: [5.22] },
 
+  { name: "Ethan Arrighetta", aliases: ["Ethan Arighetta", "Ethan Arrigheta"], group: "A4", vertical: [18.3], shuttle: [5.44], broad: ["6'4"], forty: [5.75] },
+  { name: "Noah Benfeld", aliases: ["Noah Benfield"], group: "A4", vertical: [9.9], shuttle: [6.16], broad: ["4'0"], forty: [6.5] },
+  { name: "Jake Damasio", aliases: ["Jake Damascio", "Jacob Damasio"], group: "A4", vertical: [15.9], shuttle: [6.02], broad: ["5'2"], forty: [5.78] },
+  { name: "Jayson Gutierrez", aliases: ["Jason Gutierrez", "Jayson Gutierrez"], group: "A4", vertical: [18.1], shuttle: [5.03], broad: ["5'10"], forty: [5.96] },
+  { name: "Harrison Jackson", group: "A4", vertical: [20.4], shuttle: [4.51], broad: ["6'8"], forty: [5.09] },
+  { name: "Salvatore Lubrano", aliases: ["Sal Lubrano"], group: "A4", vertical: [16.4], shuttle: [4.98], broad: ["5'8"], forty: [5.72] },
+  { name: "Kenny McLaughlin", aliases: ["Kenneth McLaughlin", "Kenny McLaughlin III"], group: "A4", vertical: [10.4], shuttle: [6.12], broad: ["4'0"], forty: [7.68] },
+  { name: "Thomas Miller", group: "A4", vertical: [13.7], shuttle: [5.45], broad: ["5'1"], forty: [5.9] },
+  { name: "Samuel School", aliases: ["Samuel Scholl"], group: "A4", vertical: [16], shuttle: [5.57], broad: ["5'6"], forty: [5.8] },
+  { name: "Jamal Thorpe", group: "A4", vertical: [19.1], shuttle: [5.02], broad: ["6'4"], forty: [5.31] },
+  { name: "Matthew Tobin", aliases: ["Matt Tobin"], group: "A4", vertical: [14.2], shuttle: [4.84], broad: ["5'6"], forty: [6.03] },
+
   { name: "Patrick Bagley", group: "B1", forty: [5.6, 5.71], vertical: [16.1], shuttle: [5.69, 5.34], broad: ["5'10", "6'2"] },
   { name: "Miles Block", group: "B1", forty: [4.9, 4.88], vertical: [24.2], shuttle: [4.8, 4.81], broad: ["7'10"] },
   { name: "Nico Carulli", aliases: ["Nicholas Carulli"], group: "B1", forty: [5.5, 5.67], vertical: [18.1], shuttle: [4.93, 4.94], broad: ["7'0", "6'4"] },
