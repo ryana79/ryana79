@@ -73,6 +73,13 @@ function firstMatches(a: string, b: string): boolean {
   return (FIRST_ALIASES[a] ?? []).includes(b) || (FIRST_ALIASES[b] ?? []).includes(a);
 }
 
+function lastMatches(want: string, have: string): boolean {
+  if (!want || !have) return false;
+  if (want === have) return true;
+  if (want.length >= 4 && (have.startsWith(`${want} `) || want.startsWith(`${have} `))) return true;
+  return want.length > 3 && have.length > 3 && levenshtein(want, have) <= 2;
+}
+
 function candidateNames(mark: TurkeyBowlMark): string[] {
   return [mark.name, ...(mark.aliases ?? [])].map(normName).filter(Boolean);
 }
@@ -81,22 +88,23 @@ function candidateNames(mark: TurkeyBowlMark): string[] {
 export function matchMark(mark: TurkeyBowlMark, roster: RosterAthlete[]): RosterAthlete | null {
   const names = candidateNames(mark);
   if (names.some((name) => name.includes("schuman"))) return null;
-  const hits = new Map<string, RosterAthlete>();
+  const exact = new Map<string, RosterAthlete>();
+  const fuzzy = new Map<string, RosterAthlete>();
   for (const athlete of roster) {
     const first = normName(athlete.first_name);
     const last = normName(athlete.last_name);
     const full = `${first} ${last}`.trim();
     for (const name of names) {
+      if (full === name) exact.set(athlete.id, athlete);
       const parts = name.split(" ");
       const wantFirst = parts[0] ?? "";
       const wantLast = parts.slice(1).join(" ");
-      if (!wantLast) continue;
-      const lastOk = wantLast === last || (wantLast.length > 3 && last.length > 3 && levenshtein(wantLast, last) <= 2);
-      if (lastOk && firstMatches(wantFirst, first)) hits.set(athlete.id, athlete);
-      if (full === name) hits.set(athlete.id, athlete);
+      if (wantLast && lastMatches(wantLast, last) && firstMatches(wantFirst, first)) fuzzy.set(athlete.id, athlete);
     }
   }
-  return hits.size === 1 ? [...hits.values()][0] : null;
+  if (exact.size === 1) return [...exact.values()][0];
+  if (exact.size > 1) return null;
+  return fuzzy.size === 1 ? [...fuzzy.values()][0] : null;
 }
 
 export const TURKEY_BOWL_MARKS: TurkeyBowlMark[] = [
@@ -105,7 +113,7 @@ export const TURKEY_BOWL_MARKS: TurkeyBowlMark[] = [
   { name: "Aiden Melchor", group: "A1", forty: [5.29], broad: ["7'8"], vertical: [18.7], shuttle: [4.08] },
   { name: "Gavin Schefer", aliases: ["Gavin Schaefer", "Gavin Schafer"], group: "A1", forty: [5.56], broad: ["6'0"], vertical: [26.3], shuttle: [4.66] },
   { name: "Frankie Ruiz", aliases: ["Frank Ruiz"], group: "A1", forty: [5.14], broad: ["5'10"], vertical: [15.1], shuttle: [4.36] },
-  { name: "Aaryan Shopra", aliases: ["Aaryan Chopra", "Aryan Shopra"], group: "A1", forty: [7.19], broad: ["3'8"], vertical: [10.8], shuttle: [5.9] },
+  { name: "Aaryan Shopra", aliases: ["Aayan Chopra", "Aaryan Chopra"], group: "A1", forty: [7.19], broad: ["3'8"], vertical: [10.8], shuttle: [5.9] },
   { name: "Carson Hollwetz", aliases: ["Carson Hollwitz"], group: "A1", forty: [5.53], broad: ["4'10"], vertical: [18.3], shuttle: [4.96] },
   { name: "Carter Buccheri", aliases: ["Carter Bucheri"], group: "A1", forty: [5.93], broad: ["6'4"], vertical: [18.4], shuttle: [4.96] },
   { name: "Chase Umpf", group: "A1", forty: [5.37], broad: ["6'2"], vertical: [17.8], shuttle: [4.88] },
@@ -134,7 +142,7 @@ export const TURKEY_BOWL_MARKS: TurkeyBowlMark[] = [
   { name: "Mike Hickey", aliases: ["Michael Hickey"], group: "B3", forty: [6.21], shuttle: [4.97], vertical: [18.7], broad: ["6'8"] },
   { name: "Kybree Kitchen", group: "B3", forty: [5.78], shuttle: [5.28], vertical: [19.4], broad: ["6'0"] },
   { name: "Jayce Martinez", aliases: ["Jace Martinez"], group: "B3", forty: [6.4], shuttle: [5.65], vertical: [14.2], broad: ["4'10"] },
-  { name: "John O'Brien", aliases: ["John Sisam", "John OBrien"], group: "B3", forty: [5.66], shuttle: [4.91], vertical: [20.3], broad: ["7'6"] },
+  { name: "John O'Brien", aliases: ["John O'Brien-Skubienski", "John Sisam"], group: "B3", forty: [5.66], shuttle: [4.91], vertical: [20.3], broad: ["7'6"] },
   { name: "Ben Reyes", aliases: ["Benjamin Reyes"], group: "B3", forty: [6.11], shuttle: [4.14], vertical: [15.2], broad: ["5'10"] },
   { name: "Valentino Rizzo", group: "B3", forty: [5.78], shuttle: [5.2], vertical: [20], broad: ["6'6"] },
   { name: "Jayden Smith", group: "B3", forty: [5.13], shuttle: [4.48], vertical: [24.6], broad: ["7'0"] },
@@ -188,8 +196,8 @@ export const TURKEY_BOWL_MARKS: TurkeyBowlMark[] = [
   { name: "Michael Moskowitz", group: "Younger B", forty: [7.38], shuttle: [6.3], broad: ["3'2"], vertical: [13.8] },
   { name: "Frankie Muzio", aliases: ["Frank Muzio"], group: "Younger B", forty: [7.47], shuttle: [6.63], broad: ["4'9"], vertical: [12.7] },
   { name: "Paulie Ritorto", aliases: ["Paul Ritorto"], group: "Younger B", forty: [6.47], shuttle: [6.37], broad: ["4'4"], vertical: [13.5] },
-  { name: "Jack Shea", aliases: ["John Shea"], group: "Younger B", forty: [8.46], shuttle: [7.28], broad: ["6'2"], vertical: [8.8] },
-  { name: "Marwell Vega", aliases: ["Marvell Vega"], group: "Younger B", forty: [5.41], shuttle: [5.78], broad: ["6'6"], vertical: [16.6] },
+  { name: "Jack Shea", aliases: ["John Jack Shea", "John Shea"], group: "Younger B", forty: [8.46], shuttle: [7.28], broad: ["6'2"], vertical: [8.8] },
+  { name: "Marwell Vega", aliases: ["Maxwell Vega", "Marvell Vega"], group: "Younger B", forty: [5.41], shuttle: [5.78], broad: ["6'6"], vertical: [16.6] },
 
   { name: "Jaxon Butts", group: "Younger C", forty: [5.87], shuttle: [5.45], broad: ["6'4"], vertical: [16.2] },
   { name: "Eric Friscia", group: "Younger C", forty: [6.04], shuttle: [5.3], broad: ["7'6"], vertical: [19.5] },

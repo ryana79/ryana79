@@ -19,9 +19,19 @@ describe("Turkey Bowl combine marks", () => {
       { id: "2", first_name: "Nicholas", last_name: "Tirado", current_grade: 4, graduation_year: 2035 },
       { id: "3", first_name: "Jayden", last_name: "Smith", current_grade: 8, graduation_year: 2031 },
       { id: "4", first_name: "Jordan", last_name: "Smith", current_grade: 9, graduation_year: 2030 },
+      { id: "5", first_name: "Andre", last_name: "Jackson", current_grade: 8, graduation_year: 2031 },
+      { id: "6", first_name: "Andretti", last_name: "Jackson", current_grade: 6, graduation_year: 2033 },
+      { id: "7", first_name: "David", last_name: "Castro II", current_grade: 8, graduation_year: 2031 },
+      { id: "8", first_name: "John", last_name: "O'Brien-Skubienski", current_grade: 7, graduation_year: 2032 },
+      { id: "9", first_name: "Michael", last_name: "O'Brien-Skubienski", current_grade: 7, graduation_year: 2032 },
+      { id: "10", first_name: "JOHN \"JACK\"", last_name: "SHEA", current_grade: 3, graduation_year: 2036 },
     ];
     expect(matchMark({ name: "Mikey Russo", group: "Younger A" }, roster)?.id).toBe("1");
     expect(matchMark({ name: "Jayden Smith", group: "B3" }, roster)?.id).toBe("3");
     expect(matchMark({ name: "Someone Smith", group: "B3" }, roster)).toBeNull();
+    expect(matchMark({ name: "Andre Jackson", group: "A3" }, roster)?.id).toBe("5");
+    expect(matchMark({ name: "David Castro", group: "B3" }, roster)?.id).toBe("7");
+    expect(matchMark({ name: "John O'Brien", aliases: ["John O'Brien-Skubienski"], group: "B3" }, roster)?.id).toBe("8");
+    expect(matchMark({ name: "Jack Shea", aliases: ["John Jack Shea"], group: "Younger B" }, roster)?.id).toBe("10");
   });
 });
