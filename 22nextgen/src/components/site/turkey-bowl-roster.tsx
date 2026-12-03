@@ -24,11 +24,11 @@ export type RosterCard = {
 
 type DivisionFilter = "all" | "older" | "younger" | "stats";
 
-const FILTERS: { id: DivisionFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "older", label: "Grades 7–9" },
-  { id: "younger", label: "Grades 3–6" },
-  { id: "stats", label: "With stats" },
+const FILTERS: { id: DivisionFilter; label: string; shortLabel: string }[] = [
+  { id: "all", label: "All", shortLabel: "All" },
+  { id: "older", label: "Grades 7–9", shortLabel: "7–9" },
+  { id: "younger", label: "Grades 3–6", shortLabel: "3–6" },
+  { id: "stats", label: "With stats", shortLabel: "Stats" },
 ];
 
 const STATS = [
@@ -80,7 +80,7 @@ export function TurkeyBowlRoster({ cards }: { cards: RosterCard[] }) {
             inputMode="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search name, team, grade, or position..."
+            placeholder="Search name, team, or grade"
             className="field h-11 rounded-lg pl-10 pr-10 text-base sm:h-12"
             autoComplete="off"
           />
@@ -96,7 +96,7 @@ export function TurkeyBowlRoster({ cards }: { cards: RosterCard[] }) {
           ) : null}
         </div>
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter players">
+          <div className="flex items-center gap-1.5" role="group" aria-label="Filter players">
             {FILTERS.map((item) => {
               const active = filter === item.id;
               return (
@@ -107,11 +107,12 @@ export function TurkeyBowlRoster({ cards }: { cards: RosterCard[] }) {
                   aria-pressed={active}
                   className={
                     active
-                      ? "min-h-8 rounded-full bg-brand px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_6px_20px_-8px_rgba(20,125,255,0.9)]"
-                      : "min-h-8 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.12em] text-white/70 transition hover:border-white/30 hover:text-white"
+                      ? "min-h-8 rounded-full bg-brand px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_6px_20px_-8px_rgba(20,125,255,0.9)] sm:px-3"
+                      : "min-h-8 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.12em] text-white/70 transition hover:border-white/30 hover:text-white sm:px-3"
                   }
                 >
-                  {item.label}
+                  <span className="sm:hidden">{item.shortLabel}</span>
+                  <span className="hidden sm:inline">{item.label}</span>
                 </button>
               );
             })}
