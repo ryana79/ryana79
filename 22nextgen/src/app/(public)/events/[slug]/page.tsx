@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Calendar, ChevronRight, Clock, ExternalLink, MapPin, ShieldCheck, Ticket, Users } from "lucide-react";
-import { getEventBySlug, getPublishedEventSlugs } from "@/lib/data/public";
+import { getEventBySlug, getPublishedEventSlugs, getTurkeyBowlCards } from "@/lib/data/public";
+import { getPublicSettings } from "@/lib/data/settings";
 import { MediaImage } from "@/components/site/media";
 import { Badge, SponsorLogo } from "@/components/site/cards";
 import { ButtonLink } from "@/components/site/btn";
@@ -65,8 +66,23 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const calendarPage = calendarEvent(slug);
   if (calendarPage) return <CalendarEventPage event={calendarPage} />;
   if (slug === TURKEY_BOWL_SLUG) {
-    const data = await getEventBySlug(slug);
-    return <TurkeyBowlPage event={asPublicTurkeyBowl(data?.event)} />;
+    const [data, settings] = await Promise.all([getEventBySlug(slug), getPublicSettings()]);
+    if (settings.resultsMaintenance.enabled) {
+      return (
+        <TurkeyBowlPage
+          event={asPublicTurkeyBowl(data?.event)}
+          cards={[]}
+          maintenance
+          maintenanceMessage={settings.resultsMaintenance.message}
+        />
+      );
+    }
+    const cards = await getTurkeyBowlCards();
+    const pack = cards.athletes.map((athlete) => ({
+      athlete,
+      metrics: cards.metrics.get(athlete.id) ?? [],
+    }));
+    return <TurkeyBowlPage event={asPublicTurkeyBowl(data?.event)} cards={pack} />;
   }
   const data = await getEventBySlug(slug);
   if (!data) notFound();

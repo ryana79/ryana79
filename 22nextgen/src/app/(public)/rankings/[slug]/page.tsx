@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { PageHero, Section } from "@/components/site/section";
+import { Wrench } from "lucide-react";
+import { EmptyState, PageHero, Section } from "@/components/site/section";
+import { ButtonLink } from "@/components/site/btn";
 import { MediaImage } from "@/components/site/media";
 import { getRankingBySlug } from "@/lib/data/public";
+import { getPublicSettings } from "@/lib/data/settings";
 import { athleteName, formatPublishedDate } from "@/lib/format";
 
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  if (settings.resultsMaintenance.enabled) {
+    return { title: "Under Maintenance | 22 NEXT GEN", robots: { index: false, follow: false } };
+  }
   const { slug } = await params;
   const data = await getRankingBySlug(slug);
   if (!data) return { title: "Ranking not found", robots: { index: false } };
@@ -16,6 +23,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function RankingPage({ params }: { params: Promise<{ slug: string }> }) {
+  const settings = await getPublicSettings();
+  if (settings.resultsMaintenance.enabled) {
+    return (
+      <>
+        <PageHero eyebrow="Under Maintenance" title="Rankings" description="Rankings are temporarily offline while combine numbers are verified." />
+        <Section className="!pt-10">
+          <EmptyState
+            icon={<Wrench className="size-6" />}
+            title="Under Maintenance"
+            description={settings.resultsMaintenance.message}
+            action={<ButtonLink href="/events/turkey-bowl" size="sm" variant="outline">Back to Turkey Bowl</ButtonLink>}
+          />
+        </Section>
+      </>
+    );
+  }
   const { slug } = await params;
   const data = await getRankingBySlug(slug);
   if (!data) notFound();
@@ -37,7 +60,7 @@ export default async function RankingPage({ params }: { params: Promise<{ slug: 
                   <span className="relative size-16 shrink-0 overflow-hidden rounded-lg"><MediaImage path={e.athlete.profile_image_path} alt="" sizes="64px" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-display text-2xl font-bold uppercase">{athleteName(e.athlete)}</span>
-                    <span className="block truncate text-sm text-white/50">{[e.athlete.primary_position, e.athlete.graduation_year ? `Class of ${e.athlete.graduation_year}` : null, e.athlete.team].filter(Boolean).join(" · ")}</span>
+                    {e.athlete.town ? <span className="block truncate text-sm text-white/50">{e.athlete.town}</span> : null}
                     {e.note ? <span className="mt-1 block text-sm text-white/70">{e.note}</span> : null}
                   </span>
                 </Link>

@@ -100,7 +100,7 @@ export async function searchAthletes(params: AthleteSearchParams) {
     const page = Math.max(1, params.page ?? 1);
     let q = db().from("athletes").select(ATHLETE_PUBLIC_COLUMNS, { count: "exact" });
     const term = params.q ? sanitizeSearch(params.q) : "";
-    if (term) q = q.or(`first_name.ilike.%${term}%,last_name.ilike.%${term}%,display_name.ilike.%${term}%`);
+    if (term) q = q.or(`first_name.ilike.%${term}%,last_name.ilike.%${term}%,display_name.ilike.%${term}%,town.ilike.%${term}%`);
     if (params.year) q = q.eq("graduation_year", params.year);
     if (params.position) q = q.or(`primary_position.eq.${params.position},secondary_position.eq.${params.position}`);
     if (params.region) q = q.eq("region", params.region);
@@ -167,14 +167,24 @@ export async function getBestMetrics(athleteIds: string[]) {
   const out = new Map<string, { slug: string; name: string; unit: string; decimals: number; value: number }[]>();
   if (!athleteIds.length) return out;
   return safe("best-metrics", out, async () => {
-    const { data } = await db()
-      .from("combine_results")
-      .select("athlete_id, value, protocol, test:combine_test_types!inner(slug, name, unit, direction, decimals, sort_order)")
-      .in("athlete_id", athleteIds)
-      .eq("verification_status", "verified")
-      .eq("is_current", true)
-      .eq("protocol", "standard");
-    const rows = (data ?? []) as unknown as { athlete_id: string; value: number; test: { slug: string; name: string; unit: string; direction: Direction; decimals: number; sort_order: number } }[];
+    const chunks: string[][] = [];
+    for (let i = 0; i < athleteIds.length; i += 50) chunks.push(athleteIds.slice(i, i + 50));
+    const batches = await Promise.all(
+      chunks.map((ids) =>
+        db()
+          .from("combine_results")
+          .select("athlete_id, value, protocol, test:combine_test_types!inner(slug, name, unit, direction, decimals, sort_order)")
+          .in("athlete_id", ids)
+          .eq("verification_status", "verified")
+          .eq("is_current", true)
+          .eq("protocol", "standard"),
+      ),
+    );
+    const rows = batches.flatMap((batch) => (batch.data ?? [])) as unknown as {
+      athlete_id: string;
+      value: number;
+      test: { slug: string; name: string; unit: string; direction: Direction; decimals: number; sort_order: number };
+    }[];
     const byAthlete = new Map<string, Map<string, (typeof rows)[number]>>();
     for (const r of rows) {
       const m = byAthlete.get(r.athlete_id) ?? new Map();
@@ -192,6 +202,22 @@ export async function getBestMetrics(athleteIds: string[]) {
       );
     }
     return out;
+  });
+}
+
+export async function getTurkeyBowlCards() {
+  const empty = { athletes: [] as AthleteRow[], metrics: new Map<string, { slug: string; name: string; unit: string; decimals: number; value: number }[]>() };
+  return safe("turkey-bowl-cards", empty, async () => {
+    const { data: event } = await db().from("events").select("id").eq("slug", "turkey-bowl").maybeSingle();
+    if (!event) return empty;
+    const { data, error } = await db()
+      .from("event_participation")
+      .select(`athlete:athletes!inner(${ATHLETE_PUBLIC_COLUMNS})`)
+      .eq("event_id", event.id);
+    if (error) throw error;
+    const athletes = ((data ?? []) as unknown as { athlete: AthleteRow }[]).map((row) => row.athlete).sort((a, b) => athleteName(a).localeCompare(athleteName(b)));
+    const metrics = await getBestMetrics(athletes.map((athlete) => athlete.id));
+    return { athletes, metrics };
   });
 }
 
@@ -227,6 +253,7 @@ type LeaderRow = LeaderboardInput & {
   position: string | null;
   gradYear: number | null;
   team: string | null;
+  town: string | null;
   region: string | null;
 };
 
@@ -241,7 +268,7 @@ export async function getLeaderboard(testSlug: string, filters: LeaderboardFilte
       let q = supabase
         .from("combine_results")
         .select(
-          "id, athlete_id, value, protocol, tested_on, event_id, athlete:athletes!inner(slug, first_name, last_name, display_name, profile_image_path, primary_position, graduation_year, current_grade, team, region), event:events(slug, title, event_date)",
+          "id, athlete_id, value, protocol, tested_on, event_id, athlete:athletes!inner(slug, first_name, last_name, display_name, profile_image_path, primary_position, graduation_year, current_grade, team, town, region), event:events(slug, title, event_date)",
         )
         .eq("test_type_id", test.id)
         .eq("verification_status", "verified")
@@ -255,7 +282,7 @@ export async function getLeaderboard(testSlug: string, filters: LeaderboardFilte
       if (error) throw error;
       for (const r of (data ?? []) as unknown as {
         id: string; athlete_id: string; value: number; protocol: string; tested_on: string | null; event_id: string;
-        athlete: { slug: string; first_name: string; last_name: string; display_name: string | null; profile_image_path: string | null; primary_position: string | null; graduation_year: number | null; team: string | null; region: string | null };
+        athlete: { slug: string; first_name: string; last_name: string; display_name: string | null; profile_image_path: string | null; primary_position: string | null; graduation_year: number | null; team: string | null; town: string | null; region: string | null };
         event: { slug: string; title: string; event_date: string | null } | null;
       }[]) {
         rows.push({
@@ -274,6 +301,7 @@ export async function getLeaderboard(testSlug: string, filters: LeaderboardFilte
           position: r.athlete.primary_position,
           gradYear: r.athlete.graduation_year,
           team: r.athlete.team,
+          town: r.athlete.town,
           region: r.athlete.region,
         });
       }
@@ -385,9 +413,9 @@ export async function getRankingBySlug(slug: string) {
     if (!ranking) return null;
     const { data: entries } = await supabase
       .from("ranking_entries")
-      .select("id, rank, note, athlete:athletes!inner(slug, first_name, last_name, display_name, profile_image_path, primary_position, graduation_year, team, region)")
+      .select("id, rank, note, athlete:athletes!inner(slug, first_name, last_name, display_name, profile_image_path, primary_position, graduation_year, team, town, region)")
       .eq("ranking_id", ranking.id)
       .order("rank");
-    return { ranking: ranking as RankingRow, entries: (entries ?? []) as unknown as { id: string; rank: number; note: string | null; athlete: Pick<AthleteRow, "slug" | "first_name" | "last_name" | "display_name" | "profile_image_path" | "primary_position" | "graduation_year" | "team" | "region"> }[] };
+    return { ranking: ranking as RankingRow, entries: (entries ?? []) as unknown as { id: string; rank: number; note: string | null; athlete: Pick<AthleteRow, "slug" | "first_name" | "last_name" | "display_name" | "profile_image_path" | "primary_position" | "graduation_year" | "team" | "town" | "region"> }[] };
   });
 }

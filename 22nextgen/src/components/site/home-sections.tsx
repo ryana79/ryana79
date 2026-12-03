@@ -223,7 +223,7 @@ export function LeaderboardsSection({ cfg, boards }: { cfg: HomepageSettings["le
                         <span className="w-6 text-center font-display text-xl font-bold text-brand">{e.rank}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{e.athleteName}</span>
-                          <span className="block truncate text-xs text-white/45">{[e.position, e.gradYear ? `Class of ${e.gradYear}` : null, e.eventTitle].filter(Boolean).join(" · ")}</span>
+                          <span className="block truncate text-xs text-white/45">{[e.town, e.eventTitle].filter(Boolean).join(" · ")}</span>
                         </span>
                         <span className="font-display text-xl font-bold">{formatMeasurement(e.value, b.test!.unit, b.test!.decimals)}</span>
                       </Link>
