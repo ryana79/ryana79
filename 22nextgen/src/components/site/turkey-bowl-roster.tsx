@@ -13,10 +13,19 @@ export type RosterCard = {
   slug: string;
   name: string;
   position: string | null;
+  grade: number | null;
   team: string | null;
   image: string | null;
   metrics: RosterMetric[];
 };
+
+type DivisionFilter = "all" | "older" | "younger";
+
+const DIVISIONS: { id: DivisionFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "older", label: "Grades 7–9" },
+  { id: "younger", label: "Grades 3–6" },
+];
 
 const STATS = [
   { slug: "forty_yard_dash", label: "40" },
@@ -31,18 +40,29 @@ function statText(metric: RosterMetric | undefined): string {
   return formatMeasurement(metric.value, metric.unit, metric.decimals);
 }
 
+function matchesDivision(grade: number | null, division: DivisionFilter): boolean {
+  if (division === "all") return true;
+  if (grade === null) return false;
+  return division === "older" ? grade >= 7 : grade <= 6;
+}
+
 export function TurkeyBowlRoster({ cards }: { cards: RosterCard[] }) {
   const [query, setQuery] = useState("");
+  const [division, setDivision] = useState<DivisionFilter>("all");
   const needle = query.trim().toLowerCase();
   const shown = useMemo(() => {
-    if (!needle) return cards;
-    return cards.filter((card) => `${card.name} ${card.position ?? ""} ${card.team ?? ""}`.toLowerCase().includes(needle));
-  }, [cards, needle]);
+    return cards.filter((card) => {
+      if (!matchesDivision(card.grade, division)) return false;
+      if (!needle) return true;
+      const gradeText = card.grade ? `grade ${card.grade} ${card.grade}th` : "";
+      return `${card.name} ${card.position ?? ""} ${card.team ?? ""} ${gradeText}`.toLowerCase().includes(needle);
+    });
+  }, [cards, division, needle]);
 
   return (
     <div>
       <div className="sticky top-16 z-30 -mx-5 border-b border-white/10 bg-[#080808]/95 px-5 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
-        <label htmlFor="player-search" className="sr-only">Find a player by name, team, or position</label>
+        <label htmlFor="player-search" className="sr-only">Find a player by name, team, grade, or position</label>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/40" />
           <input
@@ -50,19 +70,41 @@ export function TurkeyBowlRoster({ cards }: { cards: RosterCard[] }) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name, team, or position"
+            placeholder="Search by name, team, grade, or position"
             className="field h-12 pl-10 text-base"
             autoComplete="off"
           />
         </div>
-        <p className="mt-2 text-sm text-white/50">{shown.length === cards.length ? `${cards.length} players` : `${shown.length} of ${cards.length} players`}</p>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by division">
+            {DIVISIONS.map((item) => {
+              const active = division === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setDivision(item.id)}
+                  aria-pressed={active}
+                  className={
+                    active
+                      ? "rounded-full bg-brand px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.12em] text-white"
+                      : "rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-display text-xs font-bold uppercase tracking-[0.12em] text-white/70 hover:border-white/30 hover:text-white"
+                  }
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-sm text-white/50">{shown.length === cards.length ? `${cards.length} players` : `${shown.length} of ${cards.length} players`}</p>
+        </div>
       </div>
 
       {shown.length ? (
         <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((card) => {
             const bySlug = new Map(card.metrics.map((metric) => [metric.slug, metric]));
-            const detail = [card.position, card.team].filter(Boolean).join(" · ");
+            const detail = [card.position, card.grade ? `Grade ${card.grade}` : null, card.team].filter(Boolean).join(" · ");
             return (
               <li key={card.id}>
                 <Link href={`/athletes/${card.slug}`} className="card-surface card-hover flex gap-3 p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
@@ -87,7 +129,9 @@ export function TurkeyBowlRoster({ cards }: { cards: RosterCard[] }) {
           })}
         </ul>
       ) : (
-        <p className="mt-6 rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-white/60">No players match “{query.trim()}”.</p>
+        <p className="mt-6 rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-white/60">
+          {needle ? `No players match “${query.trim()}”.` : "No players in this division."}
+        </p>
       )}
     </div>
   );

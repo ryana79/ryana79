@@ -66,10 +66,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   if (calendarPage) return <CalendarEventPage event={calendarPage} />;
   if (slug === TURKEY_BOWL_SLUG) {
     const [data, cards] = await Promise.all([getEventBySlug(slug), getTurkeyBowlCards()]);
-    const pack = cards.athletes.flatMap((athlete) => {
-      const metrics = cards.metrics.get(athlete.id) ?? [];
-      return metrics.length ? [{ athlete, metrics }] : [];
-    });
+    const pack = cards.athletes.map((athlete) => ({
+      athlete,
+      metrics: cards.metrics.get(athlete.id) ?? [],
+    }));
     return <TurkeyBowlPage event={asPublicTurkeyBowl(data?.event)} cards={pack} />;
   }
   const data = await getEventBySlug(slug);

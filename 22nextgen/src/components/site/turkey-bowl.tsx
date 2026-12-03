@@ -28,6 +28,7 @@ function rosterCards(cards: { athlete: AthleteRow; metrics: CardMetric[] }[]): R
     slug: athlete.slug,
     name: athleteName(athlete),
     position: athlete.primary_position,
+    grade: athlete.current_grade,
     team: athlete.team,
     image: athlete.profile_image_path,
     metrics: metrics.map((metric) => ({ slug: metric.slug, value: metric.value, unit: metric.unit, decimals: metric.decimals })),

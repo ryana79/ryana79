@@ -167,14 +167,24 @@ export async function getBestMetrics(athleteIds: string[]) {
   const out = new Map<string, { slug: string; name: string; unit: string; decimals: number; value: number }[]>();
   if (!athleteIds.length) return out;
   return safe("best-metrics", out, async () => {
-    const { data } = await db()
-      .from("combine_results")
-      .select("athlete_id, value, protocol, test:combine_test_types!inner(slug, name, unit, direction, decimals, sort_order)")
-      .in("athlete_id", athleteIds)
-      .eq("verification_status", "verified")
-      .eq("is_current", true)
-      .eq("protocol", "standard");
-    const rows = (data ?? []) as unknown as { athlete_id: string; value: number; test: { slug: string; name: string; unit: string; direction: Direction; decimals: number; sort_order: number } }[];
+    const chunks: string[][] = [];
+    for (let i = 0; i < athleteIds.length; i += 50) chunks.push(athleteIds.slice(i, i + 50));
+    const batches = await Promise.all(
+      chunks.map((ids) =>
+        db()
+          .from("combine_results")
+          .select("athlete_id, value, protocol, test:combine_test_types!inner(slug, name, unit, direction, decimals, sort_order)")
+          .in("athlete_id", ids)
+          .eq("verification_status", "verified")
+          .eq("is_current", true)
+          .eq("protocol", "standard"),
+      ),
+    );
+    const rows = batches.flatMap((batch) => (batch.data ?? [])) as unknown as {
+      athlete_id: string;
+      value: number;
+      test: { slug: string; name: string; unit: string; direction: Direction; decimals: number; sort_order: number };
+    }[];
     const byAthlete = new Map<string, Map<string, (typeof rows)[number]>>();
     for (const r of rows) {
       const m = byAthlete.get(r.athlete_id) ?? new Map();
