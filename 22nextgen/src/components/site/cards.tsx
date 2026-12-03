@@ -4,7 +4,7 @@ import type { ArticleRow, AthleteRow, EventRow, SponsorRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { MediaImage } from "./media";
 import { ButtonLink } from "./btn";
-import { athleteName, dateParts, formatEventDate, formatMeasurement, formatPublishedDate, formatTimeRange } from "@/lib/format";
+import { athleteName, dateParts, formatEventDate, formatHeight, formatMeasurement, formatPublishedDate, formatTimeRange } from "@/lib/format";
 import { canRegister, eligibilityLabel, locationLabel, priceLabel, registrationLabel, typeLabel } from "@/lib/event-utils";
 import { checkInHref, directionsFor, TURKEY_BOWL_SLUG } from "@/lib/events/turkey-bowl";
 import { TurkeyBowlArt } from "./turkey-bowl-art";
@@ -89,26 +89,26 @@ export function AthleteCard({ athlete, metrics = [] }: { athlete: AthleteRow; me
       <div className="relative aspect-[4/5] overflow-hidden">
         <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover object-top transition duration-700 group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-[#151515]/20 to-transparent" aria-hidden />
-        <div className="absolute bottom-0 left-0 right-0 p-4">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
             {athlete.primary_position ? <Badge>{athlete.primary_position}</Badge> : null}
             {athlete.graduation_year ? <Badge tone="neutral">Class of {athlete.graduation_year}</Badge> : null}
           </div>
-          <h3 className="mt-2 font-display text-3xl font-extrabold uppercase leading-none">{name}</h3>
-          <p className="mt-1 text-sm text-white/60">{[athlete.team, athlete.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
+          <h3 className="mt-1.5 line-clamp-2 font-display text-xl font-extrabold uppercase leading-none sm:mt-2 sm:text-3xl">{name}</h3>
+          <p className="mt-1 truncate text-xs text-white/60 sm:text-sm">{[athlete.team, athlete.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
         </div>
       </div>
       {metrics.length ? (
         <dl className="grid grid-cols-2 gap-px border-t border-white/[0.06] bg-white/[0.06]">
           {metrics.slice(0, 2).map((m) => (
-            <div key={m.slug} className="bg-[#151515] px-4 py-3">
-              <dt className="text-[11px] uppercase tracking-wider text-white/45">{m.name}</dt>
-              <dd className="font-display text-xl font-bold">{formatMeasurement(m.value, m.unit, m.decimals)}</dd>
+            <div key={m.slug} className="min-w-0 bg-[#151515] px-2.5 py-2 sm:px-4 sm:py-3">
+              <dt className="truncate text-[10px] uppercase tracking-wider text-white/45 sm:text-[11px]">{m.name}</dt>
+              <dd className="truncate font-display text-base font-bold sm:text-xl">{m.slug === "broad_jump" ? formatHeight(m.value) : formatMeasurement(m.value, m.unit, m.decimals)}</dd>
             </div>
           ))}
         </dl>
       ) : null}
-      <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-3 text-sm font-semibold text-brand">
+      <div className="mt-auto flex items-center justify-between border-t border-white/[0.06] px-3 py-2.5 text-xs font-semibold text-brand sm:px-4 sm:py-3 sm:text-sm">
         View Profile <ArrowUpRight className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </div>
     </article>

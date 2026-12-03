@@ -67,24 +67,35 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <header className="hero-glow relative overflow-hidden pt-28 sm:pt-36">
+      <header className="hero-glow relative overflow-hidden pt-20 sm:pt-32">
         <div className="yard-lines absolute inset-0" aria-hidden />
-        <div className="relative mx-auto max-w-7xl px-5 pb-12 sm:px-8">
-          <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1 text-sm text-white/50">
-            <Link href="/athletes" className="hover:text-white">Athletes</Link><ChevronRight className="size-3.5" /><span className="text-white/80">{name}</span>
+        <div className="relative mx-auto max-w-7xl px-5 pb-6 sm:px-8 sm:pb-12">
+          <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1 text-sm text-white/50 sm:mb-6">
+            {events.some((ev) => ev.slug === "turkey-bowl") ? (
+              <>
+                <Link href="/events/turkey-bowl#player-cards" className="hover:text-white">Turkey Bowl</Link>
+                <ChevronRight className="size-3.5" />
+              </>
+            ) : (
+              <>
+                <Link href="/athletes" className="hover:text-white">Athletes</Link>
+                <ChevronRight className="size-3.5" />
+              </>
+            )}
+            <span className="text-white/80">{name}</span>
           </nav>
           <div className="flex flex-wrap gap-2">
             {a.primary_position ? <Badge>{a.primary_position}</Badge> : null}
             {a.graduation_year ? <Badge tone="neutral">Class of {a.graduation_year}</Badge> : null}
             {best.length ? <Badge tone="success">Verified combine results</Badge> : null}
           </div>
-          <h1 className="display-xl mt-4 text-6xl sm:text-8xl lg:text-9xl">{name}</h1>
-          <p className="mt-3 flex items-center gap-2 text-lg text-white/65"><MapPin className="size-5 text-brand" />{[a.team, a.town && a.state ? `${a.town}, ${a.state}` : a.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
+          <h1 className="display-xl mt-3 text-4xl sm:mt-4 sm:text-7xl lg:text-8xl">{name}</h1>
+          <p className="mt-2 flex items-center gap-2 text-sm text-white/65 sm:mt-3 sm:text-lg"><MapPin className="size-4 shrink-0 text-brand sm:size-5" />{[a.team, a.town && a.state ? `${a.town}, ${a.state}` : a.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
         </div>
       </header>
 
-      <Section className="!pt-10">
-        <div className="grid gap-12 lg:grid-cols-[22rem_1fr]">
+      <Section className="!pt-6 sm:!pt-10">
+        <div className="grid gap-8 lg:grid-cols-[22rem_1fr] lg:gap-12">
           <div className="lg:sticky lg:top-24 lg:self-start">
             <PlayerCard athlete={a} metrics={best} />
             <p className="mt-4 text-center text-xs text-white/40">Downloadable player cards are planned for NEXT GEN+.</p>

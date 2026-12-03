@@ -17,15 +17,15 @@ export function PlayerCard({ athlete, metrics }: { athlete: AthleteRow; metrics:
           <span><span className="text-brand">22</span> NEXT GEN</span>
           <span className="text-white/60">{athlete.graduation_year ? `CLASS OF ${athlete.graduation_year}` : "ATHLETE"}</span>
         </div>
-        <div className="relative mx-5 mt-3 aspect-[4/5] overflow-hidden rounded-xl">
+        <div className="relative mx-5 mt-3 aspect-[4/5] overflow-hidden rounded-xl bg-[#0c121c] ring-1 ring-white/10">
           <MediaImage path={athlete.profile_image_path} alt={name} sizes="384px" priority className="object-cover object-top" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0d14] via-transparent to-transparent" aria-hidden />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0d14]/85 via-transparent to-transparent" aria-hidden />
           {athlete.primary_position ? (
-            <div className="absolute right-3 top-3 rounded-md bg-brand px-3 py-1 font-display text-xl font-extrabold">{athlete.primary_position}</div>
+            <div className="absolute right-3 top-3 rounded-md bg-brand px-3 py-1 font-display text-xl font-extrabold shadow-md">{athlete.primary_position}</div>
           ) : null}
         </div>
         <div className="relative px-5 pb-5 pt-3">
-          <h2 className="font-display text-4xl font-extrabold uppercase leading-none">{name}</h2>
+          <h2 className="font-display text-3xl font-extrabold uppercase leading-none sm:text-4xl">{name}</h2>
           <p className="mt-1 text-sm text-white/60">{[athlete.team, athlete.region].filter(Boolean).join(" · ")}</p>
           {hw ? <p className="mt-1 text-sm text-white/60">{hw}</p> : null}
           {metrics.length ? (

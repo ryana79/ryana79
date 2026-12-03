@@ -29,6 +29,9 @@ function rosterCards(cards: { athlete: AthleteRow; metrics: CardMetric[] }[]): R
     name: athleteName(athlete),
     position: athlete.primary_position,
     grade: athlete.current_grade,
+    gradYear: athlete.graduation_year,
+    heightIn: athlete.height_in,
+    weightLb: athlete.weight_lb,
     team: athlete.team,
     image: athlete.profile_image_path,
     metrics: metrics.map((metric) => ({ slug: metric.slug, value: metric.value, unit: metric.unit, decimals: metric.decimals })),
@@ -45,9 +48,9 @@ export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?:
       <header className="hero-glow relative isolate overflow-hidden pt-20 sm:pt-28">
         <div className="yard-lines pointer-events-none absolute inset-0 opacity-50" aria-hidden />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-[#080808]" aria-hidden />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 pb-8 sm:px-8 sm:pb-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)] lg:gap-12 lg:pb-16">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 pb-6 sm:px-8 sm:pb-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)] lg:gap-12 lg:pb-14">
           <div className="min-w-0">
-            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1 text-sm text-white/50">
+            <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1 text-sm text-white/50 sm:mb-4">
               <Link href="/events" className="hover:text-white">Events</Link>
               <ChevronRight className="size-3.5" />
               <span className="text-white/80">Turkey Bowl</span>
@@ -56,31 +59,31 @@ export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?:
               <Badge>Combine</Badge>
               <Badge tone="warn">Registration Closed</Badge>
             </div>
-            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand sm:text-sm sm:tracking-[0.18em]">{TURKEY_BOWL_COPY.presentedBy}</p>
-            <h1 className="mt-2 max-w-4xl font-display text-[2.45rem] font-extrabold uppercase leading-[0.9] tracking-wide text-balance sm:text-6xl lg:text-7xl">{TURKEY_BOWL_COPY.title}</h1>
-            <ul className="mt-5 space-y-2 text-sm text-white/80 sm:text-base">
-              <li className="flex items-start gap-2"><Calendar className="mt-0.5 size-4 shrink-0 text-brand" />{TURKEY_BOWL_COPY.dateLabel}</li>
-              <li className="flex items-start gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-brand" />{TURKEY_BOWL_COPY.locationLabel}</li>
-              <li className="flex items-start gap-2"><Users className="mt-0.5 size-4 shrink-0 text-brand" />{TURKEY_BOWL_COPY.gradesLabel}</li>
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand sm:mt-4 sm:text-sm sm:tracking-[0.18em]">{TURKEY_BOWL_COPY.presentedBy}</p>
+            <h1 className="mt-1.5 max-w-4xl font-display text-[2.25rem] font-extrabold uppercase leading-[0.9] tracking-wide text-balance sm:mt-2 sm:text-6xl lg:text-7xl">{TURKEY_BOWL_COPY.title}</h1>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-white/80 sm:mt-5 sm:block sm:space-y-2 sm:text-base">
+              <li className="flex items-center gap-1.5 sm:items-start sm:gap-2"><Calendar className="size-3.5 shrink-0 text-brand sm:mt-0.5 sm:size-4" />{TURKEY_BOWL_COPY.dateLabel}</li>
+              <li className="flex items-center gap-1.5 sm:items-start sm:gap-2"><MapPin className="size-3.5 shrink-0 text-brand sm:mt-0.5 sm:size-4" />{TURKEY_BOWL_COPY.locationLabel}</li>
+              <li className="flex items-center gap-1.5 sm:items-start sm:gap-2"><Users className="size-3.5 shrink-0 text-brand sm:mt-0.5 sm:size-4" />{TURKEY_BOWL_COPY.gradesLabel}</li>
             </ul>
-            <div className="mt-5 grid gap-2 sm:flex sm:flex-wrap">
-              <ButtonLink href={roster.length ? "#player-cards" : "#event-info"} size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">{roster.length ? "Find a Player" : "View Check-In Schedule"}</ButtonLink>
-              <ButtonLink href={roster.length ? "#event-info" : LOMBARDI_DIRECTIONS_URL} external={!roster.length} variant="outline" size="md" className="h-12 w-full sm:h-14 sm:w-auto sm:px-8 sm:text-lg">
-                {roster.length ? "Event Info" : "Get Directions"} {roster.length ? null : <ExternalLink className="size-4" />}
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:flex sm:flex-wrap">
+              <ButtonLink href={roster.length ? "#player-cards" : "#event-info"} size="md" className="h-11 w-full px-3 text-sm sm:h-14 sm:w-auto sm:px-8 sm:text-lg">{roster.length ? "Find a Player" : "Schedule"}</ButtonLink>
+              <ButtonLink href={roster.length ? "#event-info" : LOMBARDI_DIRECTIONS_URL} external={!roster.length} variant="outline" size="md" className="h-11 w-full px-3 text-sm sm:h-14 sm:w-auto sm:px-8 sm:text-lg">
+                {roster.length ? "Event Info" : "Directions"} {roster.length ? null : <ExternalLink className="size-4" />}
               </ButtonLink>
             </div>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">{TURKEY_BOWL_COPY.intro}</p>
+            <p className="mt-4 hidden max-w-xl text-base leading-relaxed text-white/70 sm:mt-5 sm:block">{TURKEY_BOWL_COPY.intro}</p>
           </div>
           <TurkeyBowlArt className="hidden min-h-[26rem] rounded-2xl border border-white/10 shadow-[0_30px_80px_-40px_rgba(20,125,255,0.8)] lg:flex" />
         </div>
       </header>
 
-      <Section className="!pb-28 !pt-8 sm:!pb-20 sm:!pt-14 md:!pb-24">
+      <Section className="!pb-28 !pt-4 sm:!pb-20 sm:!pt-10 md:!pb-24">
         {roster.length ? (
           <section id="player-cards" aria-labelledby="cards-heading" className="scroll-mt-24">
-            <h2 id="cards-heading" className="display-xl text-4xl sm:text-5xl">Player cards</h2>
-            <p className="mt-3 max-w-2xl text-sm text-white/60 sm:text-base">Search the roster, then open a player for the full card. Times are in seconds. Jumps are in inches, and the broad jump is in feet.</p>
-            <div className="mt-5">
+            <h2 id="cards-heading" className="display-xl text-3xl sm:text-5xl">Player cards</h2>
+            <p className="mt-2 max-w-2xl text-sm text-white/60 sm:mt-3 sm:text-base">Tap any player to view their full card and verified combine numbers.</p>
+            <div className="mt-4 sm:mt-5">
               <TurkeyBowlRoster cards={roster} />
             </div>
           </section>
