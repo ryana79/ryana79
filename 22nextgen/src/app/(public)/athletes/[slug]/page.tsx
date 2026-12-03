@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Award, ChevronRight, MapPin, PlayCircle, ShieldCheck, Trophy } from "lucide-react";
+import { Award, ChevronRight, MapPin, PlayCircle, ShieldCheck, Trophy, Wrench } from "lucide-react";
 import { getAthleteBySlug, type AthleteResultView } from "@/lib/data/public";
-import { Section } from "@/components/site/section";
+import { getPublicSettings } from "@/lib/data/settings";
+import { EmptyState, PageHero, Section } from "@/components/site/section";
 import { Badge } from "@/components/site/cards";
 import { PlayerCard } from "@/components/site/player-card";
 import { ButtonLink } from "@/components/site/btn";
-import { athleteName, formatEventDate, formatHeight, formatMeasurement, formatWeight } from "@/lib/format";
+import { athleteName, formatEventDate, formatMeasurement } from "@/lib/format";
 import { parseVideoUrl } from "@/lib/video";
 import { isAthleteIndexable } from "@/lib/privacy";
 import { mediaUrl } from "@/lib/media";
@@ -15,16 +16,20 @@ import { mediaUrl } from "@/lib/media";
 export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  if (settings.resultsMaintenance.enabled) {
+    return { title: "Under Maintenance | 22 NEXT GEN", robots: { index: false, follow: false } };
+  }
   const { slug } = await params;
   const data = await getAthleteBySlug(slug);
   if (!data) return { title: "Athlete not found", robots: { index: false } };
   const a = data.athlete;
   const name = athleteName(a);
-  const desc = [a.primary_position, a.graduation_year ? `Class of ${a.graduation_year}` : null, a.team].filter(Boolean).join(" · ");
+  const desc = a.town ?? "";
   const image = mediaUrl(a.profile_image_path);
   return {
     title: `${name} | Athlete Profile`,
-    description: `${name}${desc ? `: ${desc}.` : "."} Verified combine results and profile on 22 NEXT GEN.`,
+    description: `${name}${desc ? ` (${desc})` : ""}. Verified combine results and profile on 22 NEXT GEN.`,
     alternates: { canonical: `/athletes/${a.slug}` },
     robots: isAthleteIndexable() ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: { title: `${name} | 22 NEXT GEN`, description: desc, images: image ? [{ url: image }] : undefined },
@@ -38,6 +43,22 @@ function groupResults(results: AthleteResultView[]) {
 }
 
 export default async function AthletePage({ params }: { params: Promise<{ slug: string }> }) {
+  const settings = await getPublicSettings();
+  if (settings.resultsMaintenance.enabled) {
+    return (
+      <>
+        <PageHero eyebrow="Under Maintenance" title="Player Card Updating" description="We are verifying combine numbers and updating player cards." />
+        <Section className="!pt-10">
+          <EmptyState
+            icon={<Wrench className="size-6" />}
+            title="Under Maintenance"
+            description={settings.resultsMaintenance.message}
+            action={<ButtonLink href="/events/turkey-bowl" size="sm" variant="outline">Back to Turkey Bowl</ButtonLink>}
+          />
+        </Section>
+      </>
+    );
+  }
   const { slug } = await params;
   const data = await getAthleteBySlug(slug);
   if (!data) notFound();
@@ -54,15 +75,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
     });
   const videos = a.highlight_urls.map(parseVideoUrl).filter((v): v is NonNullable<typeof v> => !!v);
   const facts = [
-    { label: "Position", value: [a.primary_position, a.secondary_position].filter(Boolean).join(" / ") },
-    { label: "Class", value: a.graduation_year ? `Class of ${a.graduation_year}` : "" },
-    { label: "Grade", value: a.current_grade ? `${a.current_grade}th` : "" },
-    { label: "Height", value: formatHeight(a.height_in) ?? "" },
-    { label: "Weight", value: formatWeight(a.weight_lb) ?? "" },
-    { label: "Team", value: a.team ?? "" },
-    { label: "School", value: a.school_public ?? "" },
-    { label: "Hometown", value: [a.town, a.state].filter(Boolean).join(", ") },
-    { label: "Region", value: a.region ?? "" },
+    { label: "Town", value: a.town ?? "" },
   ].filter((f) => f.value);
 
   return (
@@ -84,13 +97,13 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
             )}
             <span className="text-white/80">{name}</span>
           </nav>
-          <div className="flex flex-wrap gap-2">
-            {a.primary_position ? <Badge>{a.primary_position}</Badge> : null}
-            {a.graduation_year ? <Badge tone="neutral">Class of {a.graduation_year}</Badge> : null}
-            {best.length ? <Badge tone="success">Verified combine results</Badge> : null}
-          </div>
+          {best.length ? (
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="success">Verified combine results</Badge>
+            </div>
+          ) : null}
           <h1 className="display-xl mt-3 text-4xl sm:mt-4 sm:text-7xl lg:text-8xl">{name}</h1>
-          <p className="mt-2 flex items-center gap-2 text-sm text-white/65 sm:mt-3 sm:text-lg"><MapPin className="size-4 shrink-0 text-brand sm:size-5" />{[a.team, a.town && a.state ? `${a.town}, ${a.state}` : a.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
+          {a.town ? <p className="mt-2 flex items-center gap-2 text-sm text-white/65 sm:mt-3 sm:text-lg"><MapPin className="size-4 shrink-0 text-brand sm:size-5" />{a.town}</p> : null}
         </div>
       </header>
 

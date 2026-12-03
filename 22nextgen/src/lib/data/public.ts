@@ -100,7 +100,7 @@ export async function searchAthletes(params: AthleteSearchParams) {
     const page = Math.max(1, params.page ?? 1);
     let q = db().from("athletes").select(ATHLETE_PUBLIC_COLUMNS, { count: "exact" });
     const term = params.q ? sanitizeSearch(params.q) : "";
-    if (term) q = q.or(`first_name.ilike.%${term}%,last_name.ilike.%${term}%,display_name.ilike.%${term}%`);
+    if (term) q = q.or(`first_name.ilike.%${term}%,last_name.ilike.%${term}%,display_name.ilike.%${term}%,town.ilike.%${term}%`);
     if (params.year) q = q.eq("graduation_year", params.year);
     if (params.position) q = q.or(`primary_position.eq.${params.position},secondary_position.eq.${params.position}`);
     if (params.region) q = q.eq("region", params.region);
@@ -253,6 +253,7 @@ type LeaderRow = LeaderboardInput & {
   position: string | null;
   gradYear: number | null;
   team: string | null;
+  town: string | null;
   region: string | null;
 };
 
@@ -267,7 +268,7 @@ export async function getLeaderboard(testSlug: string, filters: LeaderboardFilte
       let q = supabase
         .from("combine_results")
         .select(
-          "id, athlete_id, value, protocol, tested_on, event_id, athlete:athletes!inner(slug, first_name, last_name, display_name, profile_image_path, primary_position, graduation_year, current_grade, team, region), event:events(slug, title, event_date)",
+          "id, athlete_id, value, protocol, tested_on, event_id, athlete:athletes!inner(slug, first_name, last_name, display_name, profile_image_path, primary_position, graduation_year, current_grade, team, town, region), event:events(slug, title, event_date)",
         )
         .eq("test_type_id", test.id)
         .eq("verification_status", "verified")
@@ -281,7 +282,7 @@ export async function getLeaderboard(testSlug: string, filters: LeaderboardFilte
       if (error) throw error;
       for (const r of (data ?? []) as unknown as {
         id: string; athlete_id: string; value: number; protocol: string; tested_on: string | null; event_id: string;
-        athlete: { slug: string; first_name: string; last_name: string; display_name: string | null; profile_image_path: string | null; primary_position: string | null; graduation_year: number | null; team: string | null; region: string | null };
+        athlete: { slug: string; first_name: string; last_name: string; display_name: string | null; profile_image_path: string | null; primary_position: string | null; graduation_year: number | null; team: string | null; town: string | null; region: string | null };
         event: { slug: string; title: string; event_date: string | null } | null;
       }[]) {
         rows.push({
@@ -300,6 +301,7 @@ export async function getLeaderboard(testSlug: string, filters: LeaderboardFilte
           position: r.athlete.primary_position,
           gradYear: r.athlete.graduation_year,
           team: r.athlete.team,
+          town: r.athlete.town,
           region: r.athlete.region,
         });
       }
@@ -411,9 +413,9 @@ export async function getRankingBySlug(slug: string) {
     if (!ranking) return null;
     const { data: entries } = await supabase
       .from("ranking_entries")
-      .select("id, rank, note, athlete:athletes!inner(slug, first_name, last_name, display_name, profile_image_path, primary_position, graduation_year, team, region)")
+      .select("id, rank, note, athlete:athletes!inner(slug, first_name, last_name, display_name, profile_image_path, primary_position, graduation_year, team, town, region)")
       .eq("ranking_id", ranking.id)
       .order("rank");
-    return { ranking: ranking as RankingRow, entries: (entries ?? []) as unknown as { id: string; rank: number; note: string | null; athlete: Pick<AthleteRow, "slug" | "first_name" | "last_name" | "display_name" | "profile_image_path" | "primary_position" | "graduation_year" | "team" | "region"> }[] };
+    return { ranking: ranking as RankingRow, entries: (entries ?? []) as unknown as { id: string; rank: number; note: string | null; athlete: Pick<AthleteRow, "slug" | "first_name" | "last_name" | "display_name" | "profile_image_path" | "primary_position" | "graduation_year" | "team" | "town" | "region"> }[] };
   });
 }

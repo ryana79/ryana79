@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calendar, ChevronRight, ExternalLink, MapPin, Users } from "lucide-react";
+import { Calendar, ChevronRight, ExternalLink, MapPin, Users, Wrench } from "lucide-react";
 import { Badge } from "./cards";
 import { ButtonLink } from "./btn";
 import { Section } from "./section";
@@ -27,19 +27,25 @@ function rosterCards(cards: { athlete: AthleteRow; metrics: CardMetric[] }[]): R
     id: athlete.id,
     slug: athlete.slug,
     name: athleteName(athlete),
-    position: athlete.primary_position,
+    town: athlete.town,
     grade: athlete.current_grade,
-    gradYear: athlete.graduation_year,
-    heightIn: athlete.height_in,
-    weightLb: athlete.weight_lb,
-    team: athlete.team,
     image: athlete.profile_image_path,
     metrics: metrics.map((metric) => ({ slug: metric.slug, value: metric.value, unit: metric.unit, decimals: metric.decimals })),
   }));
 }
 
-export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?: { athlete: AthleteRow; metrics: CardMetric[] }[] }) {
-  const roster = rosterCards(cards);
+export function TurkeyBowlPage({
+  event,
+  cards = [],
+  maintenance = false,
+  maintenanceMessage,
+}: {
+  event: EventRow;
+  cards?: { athlete: AthleteRow; metrics: CardMetric[] }[];
+  maintenance?: boolean;
+  maintenanceMessage?: string;
+}) {
+  const roster = maintenance ? [] : rosterCards(cards);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(eventJsonLd(event)) }} />
@@ -79,7 +85,24 @@ export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?:
       </header>
 
       <Section className="!pb-28 !pt-4 sm:!pb-20 sm:!pt-10 md:!pb-24">
-        {roster.length ? (
+        {maintenance ? (
+          <section id="player-cards" aria-labelledby="cards-heading" className="scroll-mt-24">
+            <div className="rounded-2xl border border-amber-400/30 bg-amber-500/[0.08] p-6 sm:p-8">
+              <div className="flex items-start gap-3.5">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+                  <Wrench className="size-5" />
+                </div>
+                <div>
+                  <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Under Maintenance</p>
+                  <h2 id="cards-heading" className="display-xl mt-1 text-3xl sm:text-4xl">Player cards &amp; results updating</h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-base">
+                    {maintenanceMessage || "Player cards and combine results are temporarily under maintenance while we verify every athlete's numbers. Check back shortly."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : roster.length ? (
           <section id="player-cards" aria-labelledby="cards-heading" className="scroll-mt-24">
             <h2 id="cards-heading" className="display-xl text-3xl sm:text-5xl">Player cards</h2>
             <p className="mt-2 max-w-2xl text-sm text-white/60 sm:mt-3 sm:text-base">Tap any player to view their full card and verified combine numbers.</p>
@@ -89,7 +112,7 @@ export function TurkeyBowlPage({ event, cards = [] }: { event: EventRow; cards?:
           </section>
         ) : null}
 
-        <div id="event-info" className={roster.length ? "mt-16 scroll-mt-24" : ""}>
+        <div id="event-info" className={roster.length || maintenance ? "mt-14 scroll-mt-24 sm:mt-16" : ""}>
         <section id="check-in" aria-labelledby="check-in-heading" className="scroll-mt-24">
           <h2 id="check-in-heading" className="display-xl text-4xl sm:text-5xl">Check-in schedule</h2>
           <p className="mt-3 max-w-2xl text-sm text-white/60 sm:text-base">{TURKEY_BOWL_COPY.scheduleNote}</p>

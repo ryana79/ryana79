@@ -6,7 +6,7 @@ import { gaMeasurementId, serverSecrets, siteUrl, supabasePublicConfig } from "@
 import { AdminPageHeader, DataTable, Notice, Panel, StatusBadge } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/action-button";
 import { TeamForm } from "@/components/admin/team-form";
-import { revokeRole, setCoppaWorkflow } from "@/lib/actions/admin/misc";
+import { revokeRole, setCoppaWorkflow, setResultsMaintenance } from "@/lib/actions/admin/misc";
 import { formatPublishedDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -23,12 +23,14 @@ export default async function SettingsPage() {
   const isOwner = can(user.roles, "roles.manage");
   const supabase = await createClient();
   const secrets = serverSecrets();
-  const [audit, coppa, roles] = await Promise.all([
+  const [audit, coppa, maintenance, roles] = await Promise.all([
     supabase.from("audit_logs").select("id, actor_email, action, entity_type, entity_id, summary, changed_fields, created_at").order("id", { ascending: false }).limit(100),
     supabase.from("site_settings").select("value").eq("key", "coppa").maybeSingle(),
+    supabase.from("site_settings").select("value").eq("key", "results_maintenance").maybeSingle(),
     isOwner ? supabase.from("user_roles").select("user_id, role, granted_at").order("granted_at") : Promise.resolve({ data: [] }),
   ]);
   const coppaOn = Boolean((coppa.data?.value as { workflow_approved?: boolean } | null)?.workflow_approved);
+  const maintenanceOn = Boolean((maintenance.data?.value as { enabled?: boolean } | null)?.enabled);
   const emails = new Map<string, string>();
   if (isOwner && secrets.serviceRoleKey) {
     try {
@@ -48,6 +50,29 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader title="Settings" description="Integrations, team access, safety switches and the audit log." />
+
+      <Panel title="Player cards & combine results maintenance">
+        <Notice tone="amber" title={maintenanceOn ? "Maintenance mode is ON — public player cards and combine numbers are hidden" : "Maintenance mode is OFF — player cards and combine numbers are live"}>
+          When ON, the public Turkey Bowl player cards, Athlete Directory, athlete profile pages, combine leaderboards, and rankings show an Under Maintenance notice while admins can still review and fix numbers in /admin.
+        </Notice>
+        <div className="mt-4 flex items-center gap-3">
+          <StatusBadge status={maintenanceOn ? "pending" : "active"} />
+          <span className="text-sm">{maintenanceOn ? "Under maintenance (hidden publicly)" : "Live publicly"}</span>
+          <ActionButton
+            label={maintenanceOn ? "Turn off maintenance (go live)" : "Put under maintenance"}
+            variant={maintenanceOn ? "primary" : "danger"}
+            action={setResultsMaintenance.bind(null, !maintenanceOn)}
+            confirm={{
+              title: maintenanceOn ? "Publish player cards and results publicly?" : "Put player cards and results under maintenance?",
+              description: maintenanceOn
+                ? "Public player cards, athlete profiles, and combine leaderboards will become visible again immediately."
+                : "Public player cards, athlete profiles, and combine leaderboards will be replaced with an Under Maintenance notice immediately.",
+              confirmLabel: maintenanceOn ? "Go live" : "Put under maintenance",
+            }}
+          />
+        </div>
+      </Panel>
+
       <Panel title="Integration status" description="Secrets are never displayed; this shows only whether each is configured.">
         <ul className="grid gap-2 sm:grid-cols-2">{integrations.map(([name, ok]) => <li key={name} className="flex items-center justify-between rounded-lg border border-white/10 px-4 py-2.5 text-sm"><span>{name}</span><StatusBadge status={ok ? "active" : "pending"} /></li>)}</ul>
         <p className="mt-3 text-xs text-white/45">Site URL: {siteUrl} · Jotform webhook URL: <code className="rounded bg-white/10 px-1">{siteUrl}/api/webhooks/jotform?token=&lt;JOTFORM_WEBHOOK_SECRET&gt;</code></p>

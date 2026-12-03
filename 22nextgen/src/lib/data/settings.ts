@@ -42,6 +42,16 @@ export const DEFAULT_CONTACT: ContactSettings = {
   social: { instagram: null, x: null, youtube: null, facebook: null, tiktok: null },
 };
 
+export type ResultsMaintenanceSettings = {
+  enabled: boolean;
+  message: string;
+};
+
+export const DEFAULT_RESULTS_MAINTENANCE: ResultsMaintenanceSettings = {
+  enabled: false,
+  message: "Player cards and combine results are temporarily under maintenance while we verify every athlete's numbers. Check back shortly.",
+};
+
 export const DEFAULT_SPONSOR_PACKAGES: SponsorPackages = {
   event_sponsor_min_cents: 15000,
   event_sponsor_max_label: "$2,500+",
@@ -66,6 +76,7 @@ export async function getPublicSettings() {
     membership: DEFAULT_MEMBERSHIP,
     contact: DEFAULT_CONTACT,
     sponsorPackages: DEFAULT_SPONSOR_PACKAGES,
+    resultsMaintenance: DEFAULT_RESULTS_MAINTENANCE,
     available: false,
   };
   if (!supabase) return fallback;
@@ -81,6 +92,7 @@ export async function getPublicSettings() {
       social: { ...DEFAULT_CONTACT.social, ...((byKey.contact as ContactSettings | undefined)?.social ?? {}) },
     } as ContactSettings,
     sponsorPackages: { ...DEFAULT_SPONSOR_PACKAGES, ...(byKey.sponsor_packages ?? {}) } as SponsorPackages,
+    resultsMaintenance: { ...DEFAULT_RESULTS_MAINTENANCE, ...(byKey.results_maintenance ?? {}) } as ResultsMaintenanceSettings,
     available: true,
   };
 }

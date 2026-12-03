@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BadgeCheck, Medal } from "lucide-react";
+import { BadgeCheck, Medal, Wrench } from "lucide-react";
 import { EmptyState, PageHero, Section } from "@/components/site/section";
-import { Btn } from "@/components/site/btn";
+import { Btn, ButtonLink } from "@/components/site/btn";
 import { getEventOptions, getLeaderboard, getTestTypes } from "@/lib/data/public";
+import { getPublicSettings } from "@/lib/data/settings";
 import { formatEventDate, formatMeasurement } from "@/lib/format";
 import { POSITIONS, REGIONS } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,22 @@ type SP = Promise<{ test?: string; event?: string; year?: string; grade?: string
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function CombineResultsPage({ searchParams }: { searchParams: SP }) {
+  const settings = await getPublicSettings();
+  if (settings.resultsMaintenance.enabled) {
+    return (
+      <>
+        <PageHero eyebrow="Under Maintenance" title="Combine Results" description="Official combine results and leaderboards are temporarily offline while we verify every athlete's numbers." />
+        <Section className="!pt-10">
+          <EmptyState
+            icon={<Wrench className="size-6" />}
+            title="Under Maintenance"
+            description={settings.resultsMaintenance.message}
+            action={<ButtonLink href="/events/turkey-bowl" size="sm" variant="outline">Back to Turkey Bowl</ButtonLink>}
+          />
+        </Section>
+      </>
+    );
+  }
   const sp = await searchParams;
   const [tests, events] = await Promise.all([getTestTypes(), getEventOptions()]);
   const active = tests.find((t) => t.slug === sp.test) ?? tests[0];
@@ -81,16 +98,14 @@ export default async function CombineResultsPage({ searchParams }: { searchParam
                 <table className="w-full min-w-[640px] text-sm">
                   <caption className="sr-only">{active.name} leaderboard</caption>
                   <thead className="border-b border-white/[0.08] text-left text-xs uppercase tracking-wider text-white/40">
-                    <tr><th scope="col" className="w-16 px-4 py-3">Rank</th><th scope="col" className="px-4 py-3">Athlete</th><th scope="col" className="px-4 py-3">Class</th><th scope="col" className="px-4 py-3">Pos</th><th scope="col" className="px-4 py-3">Team</th><th scope="col" className="px-4 py-3">Event</th><th scope="col" className="px-4 py-3 text-right">Result</th></tr>
+                    <tr><th scope="col" className="w-16 px-4 py-3">Rank</th><th scope="col" className="px-4 py-3">Athlete</th><th scope="col" className="px-4 py-3">Town</th><th scope="col" className="px-4 py-3">Event</th><th scope="col" className="px-4 py-3 text-right">Result</th></tr>
                   </thead>
                   <tbody>
                     {board.entries.map((e) => (
                       <tr key={e.resultId} className="border-b border-white/[0.04] transition hover:bg-white/[0.03]">
                         <td className="px-4 py-3 font-display text-2xl font-bold text-brand">{e.rank}</td>
                         <td className="px-4 py-3 font-medium"><Link href={`/athletes/${e.athleteSlug}`} className="hover:text-brand">{e.athleteName}</Link></td>
-                        <td className="px-4 py-3 text-white/60">{e.gradYear ?? "—"}</td>
-                        <td className="px-4 py-3 text-white/60">{e.position ?? "—"}</td>
-                        <td className="px-4 py-3 text-white/60">{e.team ?? "—"}</td>
+                        <td className="px-4 py-3 text-white/60">{e.town ?? "—"}</td>
                         <td className="px-4 py-3 text-white/60">{e.eventSlug ? <Link href={`/events/${e.eventSlug}`} className="hover:text-brand">{e.eventTitle}</Link> : e.eventTitle}</td>
                         <td className="px-4 py-3 text-right font-display text-2xl font-bold">{formatMeasurement(e.value, active.unit, active.decimals)}</td>
                       </tr>

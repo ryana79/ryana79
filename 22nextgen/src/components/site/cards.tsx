@@ -90,12 +90,8 @@ export function AthleteCard({ athlete, metrics = [] }: { athlete: AthleteRow; me
         <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover object-top transition duration-700 group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-[#151515]/20 to-transparent" aria-hidden />
         <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
-            {athlete.primary_position ? <Badge>{athlete.primary_position}</Badge> : null}
-            {athlete.graduation_year ? <Badge tone="neutral">Class of {athlete.graduation_year}</Badge> : null}
-          </div>
-          <h3 className="mt-1.5 line-clamp-2 font-display text-xl font-extrabold uppercase leading-none sm:mt-2 sm:text-3xl">{name}</h3>
-          <p className="mt-1 truncate text-xs text-white/60 sm:text-sm">{[athlete.team, athlete.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
+          <h3 className="line-clamp-2 font-display text-xl font-extrabold uppercase leading-none sm:text-3xl">{name}</h3>
+          {athlete.town ? <p className="mt-1 truncate text-xs text-white/65 sm:text-sm">{athlete.town}</p> : null}
         </div>
       </div>
       {metrics.length ? (

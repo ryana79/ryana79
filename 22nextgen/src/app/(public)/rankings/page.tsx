@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ListOrdered } from "lucide-react";
+import { ListOrdered, Wrench } from "lucide-react";
 import { EmptyState, PageHero, Section } from "@/components/site/section";
 import { Badge } from "@/components/site/cards";
+import { ButtonLink } from "@/components/site/btn";
 import { listRankings } from "@/lib/data/public";
+import { getPublicSettings } from "@/lib/data/settings";
 import { formatPublishedDate } from "@/lib/format";
 
 export const revalidate = 60;
@@ -14,6 +16,22 @@ export const metadata: Metadata = {
 };
 
 export default async function RankingsPage() {
+  const settings = await getPublicSettings();
+  if (settings.resultsMaintenance.enabled) {
+    return (
+      <>
+        <PageHero eyebrow="Under Maintenance" title="Rankings" description="Rankings are temporarily offline while combine numbers are verified." />
+        <Section className="!pt-10">
+          <EmptyState
+            icon={<Wrench className="size-6" />}
+            title="Under Maintenance"
+            description={settings.resultsMaintenance.message}
+            action={<ButtonLink href="/events/turkey-bowl" size="sm" variant="outline">Back to Turkey Bowl</ButtonLink>}
+          />
+        </Section>
+      </>
+    );
+  }
   const rankings = await listRankings();
   return (
     <>

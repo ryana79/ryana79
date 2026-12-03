@@ -36,6 +36,34 @@ export async function setDataRequestStatus(id: string, status: string): Promise<
   }
 }
 
+export async function setResultsMaintenance(enabled: boolean): Promise<ActionResult> {
+  try {
+    const { supabase, user } = await assertCapability("settings.manage");
+    const { error } = await supabase.from("site_settings").upsert(
+      {
+        key: "results_maintenance",
+        value: {
+          enabled,
+          message: "Player cards and combine results are temporarily under maintenance while we verify every athlete's numbers. Check back shortly.",
+        },
+        is_public: true,
+        updated_by: user.id,
+      },
+      { onConflict: "key" },
+    );
+    if (error) return dbError("settings", error, "setting");
+    for (const path of ["/", "/athletes", "/combine-results", "/rankings", "/events/turkey-bowl", "/admin/settings"]) {
+      revalidatePath(path);
+    }
+    revalidatePath("/athletes/[slug]", "page");
+    revalidatePath("/rankings/[slug]", "page");
+    revalidatePath("/events/[slug]", "page");
+    return okay();
+  } catch (e) {
+    return guardError("settings", e);
+  }
+}
+
 export async function setCoppaWorkflow(approved: boolean): Promise<ActionResult> {
   try {
     const { supabase, user } = await assertCapability("roles.manage");
