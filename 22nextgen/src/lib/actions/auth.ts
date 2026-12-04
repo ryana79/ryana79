@@ -2,9 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { fail, type ActionResult } from "@/lib/actions/result";
-import { fieldErrorsFrom, safeNext, signInSchema, signUpSchema } from "@/lib/validation/public";
-import { siteUrl } from "@/lib/env";
+import { fail, okay, type ActionResult } from "@/lib/actions/result";
+import { fieldErrorsFrom, forgotPasswordSchema, safeNext, signInSchema, signUpSchema } from "@/lib/validation/public";
+import { isSupabaseConfigured, siteUrl } from "@/lib/env";
+import { passwordResetRedirectUrl } from "@/lib/auth-recovery";
 import { hasAnyRole, ROLE_GROUPS } from "@/lib/permissions";
 
 export async function signIn(input: unknown): Promise<ActionResult> {
@@ -35,4 +36,15 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
+}
+
+export async function requestPasswordReset(input: unknown): Promise<ActionResult> {
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) return fail("Enter a valid email address.", fieldErrorsFrom(parsed.error));
+  if (!isSupabaseConfigured()) return fail("Password reset is temporarily unavailable. Please try again later.");
+  const supabase = await createClient();
+  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: passwordResetRedirectUrl(),
+  });
+  return okay();
 }

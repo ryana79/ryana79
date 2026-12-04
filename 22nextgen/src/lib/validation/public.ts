@@ -38,6 +38,20 @@ export const signUpSchema = z.object({
   is_adult: z.literal(true, { error: "Accounts must be created by a parent, guardian or adult athlete (18+)." }),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().max(254).email("Enter a valid email address."),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(10, "Use at least 10 characters.").max(200, "Password must be 200 characters or fewer."),
+    confirm_password: z.string().min(1, "Confirm your new password."),
+  })
+  .refine((data) => data.password === data.confirm_password, {
+    message: "Passwords do not match.",
+    path: ["confirm_password"],
+  });
+
 /** Allow only same-site relative redirects. */
 export function safeNext(next: string | null | undefined, fallback: string): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return fallback;
