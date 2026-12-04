@@ -56,7 +56,7 @@ export function ImportUpload({ events }: { events: { id: string; title: string; 
           <select id="imp-event" name="event_id" required className="field"><option value="">Select event…</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}{e.event_date ? ` · ${e.event_date}` : ""}</option>)}</select>
         </Field>
       ) : (
-        <Field label="Register athletes for event (optional)" htmlFor="imp-event2" hint="Adds event participation for every imported athlete.">
+        <Field label="Attach to event (optional — required if sheet includes combine scores)" htmlFor="imp-event2" hint="Links participation, structured awards, and any combine scores on this sheet to the selected event (e.g. Turkey Bowl).">
           <select id="imp-event2" name="event_id" className="field"><option value="">No event</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}{e.event_date ? ` · ${e.event_date}` : ""}</option>)}</select>
         </Field>
       )}

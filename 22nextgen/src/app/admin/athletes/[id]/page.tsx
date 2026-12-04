@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminPageHeader, Notice, Panel, StatusBadge, adminBtn } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/action-button";
 import { AthleteForm } from "@/components/admin/athlete-form";
+import { AthleteAwardsPanel, type AwardRecord } from "@/components/admin/athlete-awards-panel";
 import { ConsentForm } from "@/components/admin/consent-form";
 import { deleteAthlete, setAthleteFeatured, transitionAthlete } from "@/lib/actions/admin/athletes";
 import { athleteName, formatMeasurement, formatPublishedDate } from "@/lib/format";
@@ -24,12 +25,14 @@ export default async function AdminAthleteDetail({ params }: { params: Promise<{
   const a = athlete as AthleteRow;
   const manage = can(user.roles, "athletes.manage");
 
-  const [priv, consents, results, registrations, mappings] = await Promise.all([
+  const [priv, consents, results, registrations, mappings, structuredAwards, eventsList] = await Promise.all([
     supabase.from("athlete_private").select("*").eq("athlete_id", id).maybeSingle(),
     manage ? supabase.from("athlete_consents").select("*").eq("athlete_id", id).order("recorded_at", { ascending: false }).limit(20) : Promise.resolve({ data: [] }),
     supabase.from("combine_results").select("id, value, unit, verification_status, is_current, tested_on, attempt_number, protocol, combine_test_types(name, decimals), events(title)").eq("athlete_id", id).eq("is_current", true).order("created_at", { ascending: false }).limit(50),
     manage ? supabase.from("event_registrations").select("id, payment_status, review_status, created_at, events(title)").eq("athlete_id", id).limit(20) : Promise.resolve({ data: [] }),
     manage ? supabase.from("external_record_mappings").select("source_system, external_id").eq("entity_id", id) : Promise.resolve({ data: [] }),
+    supabase.from("athlete_awards").select("id, award_category, award_label, division, awarded_on, events(title)").eq("athlete_id", id).order("created_at", { ascending: false }).limit(50),
+    manage ? supabase.from("events").select("id, title").order("event_date", { ascending: false, nullsFirst: true }).limit(100) : Promise.resolve({ data: [] }),
   ]);
   const p = (priv.data ?? {}) as Record<string, string | null>;
   const hasLatestConsent = (consents.data ?? [])[0];
@@ -86,14 +89,23 @@ export default async function AdminAthleteDetail({ params }: { params: Promise<{
         <AthleteForm
           athleteId={id}
           initial={{
-            first_name: a.first_name, last_name: a.last_name, display_name: a.display_name ?? "", profile_image_path: a.profile_image_path ?? "",
+            first_name: a.first_name, last_name: a.last_name, display_name: a.display_name ?? "", combine_number: a.combine_number ?? "", profile_image_path: a.profile_image_path ?? "",
             graduation_year: a.graduation_year?.toString() ?? "", current_grade: a.current_grade?.toString() ?? "", primary_position: a.primary_position ?? "", secondary_position: a.secondary_position ?? "",
             team: a.team ?? "", school_public: a.school_public ?? "", school: p.school ?? "", town: a.town ?? "", state: a.state ?? "", region: a.region ?? "",
             height_in: a.height_in?.toString() ?? "", weight_lb: a.weight_lb?.toString() ?? "", highlight_urls: lines(a.highlight_urls), awards: lines(a.awards), achievements: lines(a.achievements), bio: a.bio ?? "",
-            featured_rank: a.featured_rank?.toString() ?? "", birth_date: p.birth_date ?? "", parent_name: p.parent_name ?? "", parent_email: p.parent_email ?? "", parent_phone: p.parent_phone ?? "", internal_notes: p.internal_notes ?? "",
+            featured_rank: a.featured_rank?.toString() ?? "", birth_date: p.birth_date ?? "", reported_age: p.reported_age != null ? String(p.reported_age) : "", parent_name: p.parent_name ?? "", parent_email: p.parent_email ?? "", parent_phone: p.parent_phone ?? "", internal_notes: p.internal_notes ?? "",
           }}
         />
       ) : null}
+
+      <Panel title="MVP &amp; Standout Awards" description="Structured awards (Overall/Offensive/Defensive/Youth/Older Division MVPs, All-Star, Coach-Nominated Standout) included in the Combine Audit regardless of combine scores.">
+        <AthleteAwardsPanel
+          athleteId={id}
+          awards={(structuredAwards.data ?? []) as unknown as AwardRecord[]}
+          events={(eventsList.data ?? []) as { id: string; title: string }[]}
+          canManage={manage}
+        />
+      </Panel>
 
       <Panel title="Combine results" actions={<Link href={`/admin/results?athlete=${id}`} className={adminBtn.secondary}>Manage results</Link>}>
         {(results.data ?? []).length ? (
