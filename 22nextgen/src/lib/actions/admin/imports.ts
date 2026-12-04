@@ -46,7 +46,7 @@ export async function stageImport(formData: FormData): Promise<ActionResult<Stag
     }
     if (sheet.rows.length === 0) return fail("That sheet has a header row but no data rows.");
 
-    const tests = kind.data === "combine_results" ? await loadTests(supabase) : [];
+    const tests = await loadTests(supabase);
     const mapping = autoDetectMapping(sheet.headers, kind.data, tests);
 
     const { data: batch, error } = await supabase
@@ -77,11 +77,11 @@ export async function stageImport(formData: FormData): Promise<ActionResult<Stag
 async function fetchExistingAthletes(supabase: Awaited<ReturnType<typeof assertCapability>>["supabase"], sourceSystem: string): Promise<MatchableAthlete[]> {
   const athletes: MatchableAthlete[] = [];
   for (let from = 0; from < 50000; from += 1000) {
-    const { data, error } = await supabase.from("athletes").select("id, first_name, last_name, graduation_year, team, athlete_private(parent_email)").order("id").range(from, from + 999);
+    const { data, error } = await supabase.from("athletes").select("id, first_name, last_name, graduation_year, team, combine_number, athlete_private(parent_email)").order("id").range(from, from + 999);
     if (error) throw new Error(error.message);
     for (const a of data ?? []) {
       const priv = Array.isArray(a.athlete_private) ? a.athlete_private[0] : a.athlete_private;
-      athletes.push({ id: a.id, first_name: a.first_name, last_name: a.last_name, graduation_year: a.graduation_year, team: a.team, parent_email: priv?.parent_email ?? null, external_ids: [] });
+      athletes.push({ id: a.id, first_name: a.first_name, last_name: a.last_name, graduation_year: a.graduation_year, team: a.team, combine_number: a.combine_number, parent_email: priv?.parent_email ?? null, external_ids: [] });
     }
     if (!data || data.length < 1000) break;
   }
@@ -97,7 +97,7 @@ async function fetchExistingAthletes(supabase: Awaited<ReturnType<typeof assertC
 
 const mappingSchema = z.record(z.string(), z.string().nullable());
 
-export async function savePreview(batchId: string, mappingInput: unknown, sourceSystemInput?: string): Promise<ActionResult<{ summary: Record<string, number> }>> {
+export async function savePreview(batchId: string, mappingInput: unknown, sourceSystemInput?: string, eventIdInput?: string | null): Promise<ActionResult<{ summary: Record<string, number> }>> {
   try {
     const { supabase } = await assertCapability("imports.manage");
     const m = mappingSchema.safeParse(mappingInput);
@@ -112,18 +112,29 @@ export async function savePreview(batchId: string, mappingInput: unknown, source
     const headers = ((batch.summary as { headers?: string[] } | null)?.headers ?? []) as string[];
     for (const col of Object.values(mapping)) if (!headers.includes(col as string)) return fail(`Column "${col}" does not exist in the file.`);
 
+    const resolvedEventId =
+      eventIdInput === undefined
+        ? batch.event_id
+        : eventIdInput && /^[0-9a-f-]{36}$/i.test(eventIdInput)
+          ? eventIdInput
+          : null;
+
     const hasName = Boolean(mapping.first_name && mapping.last_name) || Boolean(mapping.full_name);
-    const hasKey = Boolean(mapping.external_id || mapping.athlete_id);
+    const hasKey = Boolean(mapping.external_id || mapping.athlete_id || mapping.combine_number);
+    const hasAward = Boolean(mapping.awards || mapping.award_category);
     if (kind === "athletes" && !hasName) return fail("Map first and last name (or a full name column).");
-    if (kind === "combine_results" && !hasName && !hasKey) return fail("Map athlete name columns or an ID column so results can be matched.");
+    if (kind === "combine_results" && !hasName && !hasKey) return fail("Map athlete name columns, combine number, or an ID column so results can be matched.");
     const testSlugs = Object.keys(mapping).filter((k) => k.startsWith("test:"));
-    if (kind === "combine_results" && testSlugs.length === 0) return fail("Map at least one test column.");
+    if (kind === "combine_results" && testSlugs.length === 0 && !hasAward) return fail("Map at least one test column or an awards/MVP column.");
+    if (kind === "athletes" && testSlugs.length > 0 && !resolvedEventId) {
+      return fail("Choose an event (e.g. Turkey Bowl) to attach the mapped combine test scores, or unmap the test columns.");
+    }
 
     const sourceSystem = sourceSystemInput ? sourceSchema.safeParse(sourceSystemInput) : null;
     if (sourceSystem && !sourceSystem.success) return fail(sourceSystem.error.issues[0].message);
     const source = sourceSystem?.success ? sourceSystem.data : batch.source_system;
 
-    const tests = kind === "combine_results" ? await loadTests(supabase) : [];
+    const tests = await loadTests(supabase);
     const rows: { row_number: number; raw: Record<string, string> }[] = [];
     for (let from = 0; from < 20000; from += 1000) {
       const { data, error } = await supabase.from("import_rows").select("row_number, raw").eq("batch_id", batchId).order("row_number").range(from, from + 999);
@@ -134,12 +145,12 @@ export async function savePreview(batchId: string, mappingInput: unknown, source
     const athletes = await fetchExistingAthletes(supabase, source);
     const { rows: preview, summary } = buildPreview({ kind, rows, mapping, tests, athletes, sourceSystem: source });
 
-    if (kind === "combine_results" && batch.event_id) {
+    if (kind === "combine_results" && resolvedEventId) {
       const matchedIds = [...new Set(preview.filter((r) => r.matched_athlete_id).map((r) => r.matched_athlete_id as string))];
       const existing = new Set<string>();
       const typeBySlug = new Map((await supabase.from("combine_test_types").select("id, slug")).data?.map((t) => [t.slug, t.id]) ?? []);
       for (let i = 0; i < matchedIds.length; i += 200) {
-        const { data } = await supabase.from("combine_results").select("athlete_id, test_type_id, attempt_number, protocol").eq("event_id", batch.event_id).eq("is_current", true).in("athlete_id", matchedIds.slice(i, i + 200));
+        const { data } = await supabase.from("combine_results").select("athlete_id, test_type_id, attempt_number, protocol").eq("event_id", resolvedEventId).eq("is_current", true).in("athlete_id", matchedIds.slice(i, i + 200));
         for (const e of data ?? []) existing.add(`${e.athlete_id}|${e.test_type_id}|${e.attempt_number}|${e.protocol}`);
       }
       for (const r of preview) {
@@ -169,7 +180,7 @@ export async function savePreview(batchId: string, mappingInput: unknown, source
       const { error } = await supabase.from("import_rows").upsert(records.slice(i, i + CHUNK), { onConflict: "batch_id,row_number" });
       if (error) return dbError("imports", error, "import");
     }
-    const { error } = await supabase.from("import_batches").update({ mapping, source_system: source, status: "previewed", summary: { headers, preview: summary } }).eq("id", batchId);
+    const { error } = await supabase.from("import_batches").update({ mapping, source_system: source, event_id: resolvedEventId, status: "previewed", summary: { headers, preview: summary } }).eq("id", batchId);
     if (error) return dbError("imports", error, "import");
     return okData({ summary: summary as unknown as Record<string, number> });
   } catch (e) {

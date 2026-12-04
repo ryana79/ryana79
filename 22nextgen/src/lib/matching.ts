@@ -6,6 +6,7 @@ export type MatchableAthlete = {
   last_name: string;
   graduation_year: number | null;
   team: string | null;
+  combine_number?: string | null;
   parent_email?: string | null;
   external_ids?: { source_system: string; external_id: string }[];
 };
@@ -13,6 +14,7 @@ export type MatchableAthlete = {
 export type MatchProbe = {
   internal_id?: string | null;
   external_id?: string | null;
+  combine_number?: string | null;
   source_system?: string | null;
   first_name?: string | null;
   last_name?: string | null;
@@ -68,6 +70,24 @@ export function matchAthlete(probe: MatchProbe, athletes: MatchableAthlete[]): M
     }
     if (hits.length > 1) {
       return { status: "ambiguous", candidates: hits.map((h) => ({ athlete_id: h.id, score: 90, reasons: ["external ID (conflict)"] })) };
+    }
+  }
+  if (probe.combine_number && probe.combine_number.trim()) {
+    const cn = probe.combine_number.trim().toLowerCase();
+    const hits = athletes.filter((a) => a.combine_number && a.combine_number.trim().toLowerCase() === cn);
+    if (hits.length === 1) {
+      return {
+        status: "matched",
+        athlete_id: hits[0].id,
+        reasons: ["combine number"],
+        candidates: [{ athlete_id: hits[0].id, score: 92, reasons: ["combine number"] }],
+      };
+    }
+    if (hits.length > 1) {
+      return {
+        status: "ambiguous",
+        candidates: hits.map((h) => ({ athlete_id: h.id, score: 85, reasons: ["combine number (conflict)"] })),
+      };
     }
   }
 
@@ -127,6 +147,7 @@ export function withinFileKey(p: MatchProbe): string | null {
   if (p.external_id) return `ext:${p.source_system ?? ""}:${p.external_id.trim().toLowerCase()}`;
   const l = normalizeName(p.last_name);
   const f = normalizeName(p.first_name);
-  if (!l || !f) return null;
-  return `name:${f}:${l}:${p.graduation_year ?? ""}`;
+  if (l && f) return `name:${f}:${l}:${p.graduation_year ?? ""}`;
+  if (p.combine_number && p.combine_number.trim()) return `cn:${p.combine_number.trim().toLowerCase()}`;
+  return null;
 }

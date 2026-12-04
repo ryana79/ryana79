@@ -34,13 +34,15 @@ export async function GET(request: NextRequest) {
           ["Delete the example row before importing."],
           ["Required: First Name and Last Name (or a single Name column)."],
           ["Optional columns can be removed or left blank. Column names are flexible; you can map them during import."],
-          ["Height: 5'10\" or inches. Birth Date, School and Parent columns are private and never shown publicly."],
+          ["Include Combine Number, Awards / MVP Category (e.g. Overall MVP, Offensive MVP, Defensive MVP, Youth Division MVP, Older Division MVP, All-Star, Coach Standout), and Turkey Bowl combine scores in one sheet if desired (select the event when uploading)."],
+          ["Height: 5'10\" or inches. Age, Birth Date, School and Parent columns are private and never shown publicly."],
           ["Imported athletes are private drafts. Consent and approval are required before anything is public."],
         ]
       : [
           ["Delete the example row before importing."],
-          ["Identify each athlete with an External ID or First/Last Name (athletes must already exist)."],
+          ["Identify each athlete with an External ID, Combine Number, or First/Last Name (athletes must already exist)."],
           ["Times in seconds (e.g. 4.95). Vertical and broad jump in inches, or feet-inches like 7'2\"."],
+          ["Optional Awards / MVP Category columns are saved as structured awards for the Combine Audit."],
           ["Protocol: use the same label for the same timing method, e.g. laser or hand. Results import as unverified."],
         ],
   );

@@ -37,10 +37,11 @@ export default async function ImportDetailPage({ params, searchParams }: { param
   let q = supabase.from("import_rows").select("id, row_number, raw, normalized, errors, warnings, match_status, matched_athlete_id, candidates, decision, decision_athlete_id, result_status, result_message", { count: "exact" }).eq("batch_id", id).order("row_number");
   if (filter === "failed") q = q.eq("result_status", "failed");
   else if (filter !== "all") q = q.eq("match_status", filter);
-  const [{ data: rows, count }, { data: presets }, { data: tests }] = await Promise.all([
+  const [{ data: rows, count }, { data: presets }, { data: tests }, { data: events }] = await Promise.all([
     q.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     supabase.from("field_mapping_presets").select("id, name, mapping").eq("kind", kind).order("name"),
     supabase.from("combine_test_types").select("slug, name").eq("active", true).order("sort_order"),
+    supabase.from("events").select("id, title, event_date").order("event_date", { ascending: false, nullsFirst: true }).limit(200),
   ]);
   const records = (rows ?? []) as unknown as RowRecord[];
 
@@ -68,7 +69,7 @@ export default async function ImportDetailPage({ params, searchParams }: { param
 
       {editable ? (
         <Panel title="1. Map columns" description="Columns were auto-detected from the headers. Correct anything that looks wrong, then validate.">
-          <ImportMapping batchId={id} kind={kind} headers={headers} fields={mappingFields(kind, tests ?? [])} initial={batch.mapping as Mapping} sourceSystem={batch.source_system} presets={(presets ?? []) as { id: string; name: string; mapping: Mapping }[]} />
+          <ImportMapping batchId={id} kind={kind} headers={headers} fields={mappingFields(kind, tests ?? [])} initial={batch.mapping as Mapping} sourceSystem={batch.source_system} eventId={batch.event_id} events={events ?? []} presets={(presets ?? []) as { id: string; name: string; mapping: Mapping }[]} />
         </Panel>
       ) : null}
 
@@ -129,9 +130,44 @@ export default async function ImportDetailPage({ params, searchParams }: { param
 function RowSummary({ r, kind }: { r: RowRecord; kind: ImportKind }) {
   const n = r.normalized as Record<string, unknown>;
   const name = [n.first_name, n.last_name].filter(Boolean).join(" ") || Object.values(r.raw ?? {}).slice(0, 2).join(" ");
+  const results = (n.results as { test_slug: string; value: number }[] | undefined) ?? [];
+  const structuredAwards = (n.structured_awards as { label: string }[] | undefined) ?? [];
   if (kind === "combine_results") {
-    const results = (n.results as { test_slug: string; value: number }[] | undefined) ?? [];
-    return <div><p className="font-medium">{name || "—"}</p><p className="text-xs text-white/50">{results.map((x) => `${x.test_slug.replace(/_/g, " ")}: ${x.value}`).join(" · ") || "No values"}</p></div>;
+    return (
+      <div>
+        <p className="font-medium">
+          {name || "—"}
+          {n.combine_number ? <span className="ml-2 text-xs text-white/45">#{String(n.combine_number)}</span> : null}
+        </p>
+        <p className="text-xs text-white/50">
+          {[
+            results.map((x) => `${x.test_slug.replace(/_/g, " ")}: ${x.value}`).join(" · ") || null,
+            structuredAwards.length ? `Awards: ${structuredAwards.map((a) => a.label).join(", ")}` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || "No values"}
+        </p>
+      </div>
+    );
   }
-  return <div><p className="font-medium">{name || "—"}</p><p className="text-xs text-white/50">{[n.graduation_year ? `Class ${n.graduation_year}` : null, n.primary_position, n.team].filter(Boolean).join(" · ")}</p></div>;
+  return (
+    <div>
+      <p className="font-medium">
+        {name || "—"}
+        {n.combine_number ? <span className="ml-2 text-xs text-white/45">#{String(n.combine_number)}</span> : null}
+      </p>
+      <p className="text-xs text-white/50">
+        {[
+          n.current_grade ? `Grade ${String(n.current_grade)}` : null,
+          n.graduation_year ? `Class ${String(n.graduation_year)}` : null,
+          n.primary_position ? String(n.primary_position) : null,
+          n.team ? String(n.team) : null,
+          structuredAwards.length ? `Awards: ${structuredAwards.map((a) => a.label).join(", ")}` : null,
+          results.length ? `${results.length} combine test(s)` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
+    </div>
+  );
 }

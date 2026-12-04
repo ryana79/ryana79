@@ -64,6 +64,7 @@ export type AthleteRow = {
   first_name: string;
   last_name: string;
   display_name: string | null;
+  combine_number: string | null;
   profile_image_path: string | null;
   graduation_year: number | null;
   current_grade: number | null;

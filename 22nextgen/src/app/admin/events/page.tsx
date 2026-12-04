@@ -4,7 +4,9 @@ import { requireCapability } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AdminPageHeader, DataTable, Pagination, SearchBar, StatusBadge, adminBtn, parsePage, safeTerm } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/action-button";
+import { WinterCombineDraftButton } from "@/components/admin/winter-combine-draft-button";
 import { setEventStatus, deleteEvent } from "@/lib/actions/admin/events";
+import { WINTER_COMBINE_SLUG } from "@/lib/audit/constants";
 import { formatEventDate, formatCents } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { typeLabel } from "@/lib/event-utils";
@@ -21,12 +23,24 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const term = safeTerm(sp.q);
   if (term) q = q.or(`title.ilike.%${term}%,slug.ilike.%${term}%,city.ilike.%${term}%`);
   if (sp.status && ["draft", "published", "archived"].includes(sp.status)) q = q.eq("status", sp.status);
-  const { data, count, error } = await q.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const [{ data, count, error }, { data: winterEvent }] = await Promise.all([
+    q.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
+    supabase.from("events").select("id").eq("slug", WINTER_COMBINE_SLUG).maybeSingle(),
+  ]);
   const rows = data ?? [];
 
   return (
     <div>
-      <AdminPageHeader title="Events" description="Create, edit, publish and archive events. Changes appear on the public site immediately." actions={<Link href="/admin/events/new" className={adminBtn.primary}><Plus className="size-4" />New event</Link>} />
+      <AdminPageHeader
+        title="Events"
+        description="Create, edit, publish and archive events. Changes appear on the public site immediately."
+        actions={
+          <>
+            <WinterCombineDraftButton existingEventId={winterEvent?.id ?? null} />
+            <Link href="/admin/events/new" className={adminBtn.primary}><Plus className="size-4" />New event</Link>
+          </>
+        }
+      />
       <SearchBar action="/admin/events" q={sp.q} placeholder="Search title, slug or city">
         <select name="status" defaultValue={sp.status ?? ""} aria-label="Status" className="field h-10 w-auto"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
       </SearchBar>

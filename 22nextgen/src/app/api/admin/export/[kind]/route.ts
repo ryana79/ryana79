@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 const MAX_ROWS = 20000;
 const PAGE = 1000;
 
-const ATHLETE_PUBLIC = ["id", "first_name", "last_name", "display_name", "graduation_year", "current_grade", "primary_position", "secondary_position", "team", "school_public", "town", "state", "region", "height_in", "weight_lb", "profile_status", "consent_status", "public_visibility", "featured", "created_at"];
-const ATHLETE_PRIVATE = ["birth_date", "school", "parent_name", "parent_email", "parent_phone"];
+const ATHLETE_PUBLIC = ["id", "combine_number", "first_name", "last_name", "display_name", "graduation_year", "current_grade", "primary_position", "secondary_position", "team", "school_public", "town", "state", "region", "height_in", "weight_lb", "profile_status", "consent_status", "public_visibility", "featured", "created_at"];
+const ATHLETE_PRIVATE = ["birth_date", "reported_age", "school", "parent_name", "parent_email", "parent_phone"];
 const REGISTRATION_COLS = ["id", "event_title", "participant_first_name", "participant_last_name", "graduation_year", "grade", "position", "team", "parent_name", "parent_email", "parent_phone", "payment_status", "status", "review_status", "athlete_id", "submitted_at", "created_at"];
 const RESULT_COLS = ["athlete", "graduation_year", "event", "test", "value", "unit", "attempt_number", "protocol", "verification_status", "tested_on", "source"];
 

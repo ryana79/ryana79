@@ -7,7 +7,7 @@ import { fail, okData, okay, type ActionResult } from "@/lib/actions/result";
 import { revalidatePublic } from "./revalidate";
 import { dbError, guardError } from "./common";
 
-const PRIVATE_KEYS = ["birth_date", "school", "parent_name", "parent_email", "parent_phone", "internal_notes"] as const;
+const PRIVATE_KEYS = ["birth_date", "reported_age", "school", "parent_name", "parent_email", "parent_phone", "internal_notes"] as const;
 
 export async function saveAthlete(id: string | null, input: unknown): Promise<ActionResult<{ id: string }>> {
   try {

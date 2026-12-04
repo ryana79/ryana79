@@ -8,12 +8,13 @@ import { savePreview, saveMappingPreset, deleteMappingPreset } from "@/lib/actio
 import type { FieldDef, Mapping } from "@/lib/import/fields";
 import { adminBtn } from "./ui";
 
-const GROUPS: Record<string, string> = { identity: "Identity", public: "Public profile fields", private: "Private fields (admin only)", result: "Test results", meta: "Result details" };
+const GROUPS: Record<string, string> = { identity: "Identity", public: "Public profile fields", private: "Private fields (admin only)", result: "Test results (optional on athlete sheets)", meta: "Result & award details" };
 
-export function ImportMapping({ batchId, kind, headers, fields, initial, sourceSystem, presets }: { batchId: string; kind: string; headers: string[]; fields: FieldDef[]; initial: Mapping; sourceSystem: string; presets: { id: string; name: string; mapping: Mapping }[] }) {
+export function ImportMapping({ batchId, kind, headers, fields, initial, sourceSystem, eventId, events = [], presets }: { batchId: string; kind: string; headers: string[]; fields: FieldDef[]; initial: Mapping; sourceSystem: string; eventId?: string | null; events?: { id: string; title: string; event_date: string | null }[]; presets: { id: string; name: string; mapping: Mapping }[] }) {
   const router = useRouter();
   const [mapping, setMapping] = useState<Mapping>(initial);
   const [source, setSource] = useState(sourceSystem);
+  const [selectedEventId, setSelectedEventId] = useState(eventId ?? "");
   const [presetName, setPresetName] = useState("");
   const [pending, start] = useTransition();
 
@@ -22,7 +23,7 @@ export function ImportMapping({ batchId, kind, headers, fields, initial, sourceS
 
   const run = () =>
     start(async () => {
-      const res = await savePreview(batchId, mapping, source);
+      const res = await savePreview(batchId, mapping, source, selectedEventId || null);
       if (!res.ok) return void toast.error(res.error);
       toast.success("Preview updated.");
       router.refresh();
@@ -44,6 +45,19 @@ export function ImportMapping({ batchId, kind, headers, fields, initial, sourceS
           <label htmlFor="source" className="mb-1 block text-xs text-white/50">Source system label</label>
           <input id="source" className="field h-10 w-56" value={source} onChange={(e) => setSource(e.target.value)} maxLength={60} />
         </div>
+        {events.length > 0 ? (
+          <div>
+            <label htmlFor="map-event" className="mb-1 block text-xs text-white/50">Event (for combine scores &amp; awards)</label>
+            <select id="map-event" className="field h-10 w-64" value={selectedEventId} onChange={(e) => setSelectedEventId(e.target.value)}>
+              <option value="">No event</option>
+              {events.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {ev.title}{ev.event_date ? ` · ${ev.event_date}` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
       </div>
 
       {usedTwice.size ? <p role="alert" className="text-sm text-amber-300">The same column is mapped to more than one field. This is allowed, but double-check.</p> : null}

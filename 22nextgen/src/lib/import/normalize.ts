@@ -1,6 +1,8 @@
 import { POSITIONS, US_STATES } from "@/lib/site";
 import { isUuid } from "@/lib/matching";
 import { validateCombineValue } from "@/lib/leaderboard";
+import { classifyAwardText } from "@/lib/audit/constants";
+import type { AwardCategory } from "@/lib/audit/types";
 import type { ImportKind, Mapping } from "./fields";
 
 export type NormalizedRow = {
@@ -47,6 +49,13 @@ export function parseGrade(raw: string): number | null {
   if (!m) return null;
   const g = Number(m[0]);
   return g >= 1 && g <= 12 ? g : null;
+}
+
+export function parseAge(raw: string): number | null {
+  const m = raw.trim().match(/^(\d{1,2})(?:\s*(?:yo|yrs?|years?(?:\s+old)?))?$/i);
+  if (!m) return null;
+  const age = Number(m[1]);
+  return age >= 4 && age <= 25 ? age : null;
 }
 
 /** Heights: 5'10", 5-10, 5 ft 10 in, 70, 70in. Bare decimals like 5.10 are ambiguous and rejected. */
@@ -141,13 +150,103 @@ export function parseMeasurement(raw: string, unit: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
+export type StructuredAwardEntry = {
+  category: AwardCategory;
+  label: string;
+  division: string | null;
+};
+
+const NEGATIVE_AWARD_VALUES = new Set(["no", "none", "n/a", "na", "-", "—", "false", "0"]);
+
+export function parseStructuredAwards(
+  awardsRaw: string,
+  awardCategoryRaw: string,
+  awardDivisionRaw: string,
+): { labels: string[]; structured: StructuredAwardEntry[] } {
+  const division = awardDivisionRaw.trim().slice(0, 80) || null;
+  const items: string[] = [];
+  for (const part of splitList(awardsRaw)) {
+    if (!NEGATIVE_AWARD_VALUES.has(part.toLowerCase())) items.push(part);
+  }
+  for (const part of splitList(awardCategoryRaw)) {
+    if (!NEGATIVE_AWARD_VALUES.has(part.toLowerCase())) items.push(part);
+  }
+
+  const seen = new Set<string>();
+  const labels: string[] = [];
+  const structured: StructuredAwardEntry[] = [];
+  for (const item of items) {
+    const clean = item.trim().slice(0, 160);
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    labels.push(clean);
+    structured.push({
+      category: classifyAwardText(clean),
+      label: clean,
+      division,
+    });
+  }
+  return { labels: labels.slice(0, 20), structured: structured.slice(0, 20) };
+}
+
 type Row = Record<string, string>;
 const get = (row: Row, mapping: Mapping, key: string): string => {
   const col = mapping[key];
   return col ? (row[col] ?? "").trim() : "";
 };
 
-export function normalizeAthleteRow(row: Row, mapping: Mapping): NormalizedRow {
+export type ResultEntry = {
+  test_slug: string;
+  value: number;
+  attempt: number;
+  protocol: string;
+  tested_on: string | null;
+  raw_input?: string;
+};
+
+function parseRowResults(
+  row: Row,
+  mapping: Mapping,
+  tests: TestTypeRange[],
+  errors: string[],
+  warnings: string[],
+): ResultEntry[] {
+  if (tests.length === 0) return [];
+  const protocolRaw = get(row, mapping, "protocol");
+  const protocol = protocolRaw
+    ? protocolRaw.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "standard"
+    : "standard";
+  const dateRaw = get(row, mapping, "tested_on");
+  let tested_on: string | null = null;
+  if (dateRaw) {
+    tested_on = parseDate(dateRaw);
+    if (!tested_on) warnings.push(`Test date "${dateRaw}" was not understood and was skipped.`);
+  }
+
+  const results: ResultEntry[] = [];
+  for (const t of tests) {
+    const raw = get(row, mapping, `test:${t.slug}`);
+    if (!raw) continue;
+    const parsed = parseMeasurement(raw, t.unit);
+    if (parsed === null) {
+      errors.push(`${t.name}: "${raw}" is not a number.`);
+      continue;
+    }
+    const check = validateCombineValue(parsed, { min: t.min_value, max: t.max_value, name: t.name, unit: t.unit });
+    if (!check.ok) {
+      errors.push(check.error);
+      continue;
+    }
+    const entry: ResultEntry = { test_slug: t.slug, value: check.value, attempt: 1, protocol, tested_on };
+    if (raw !== String(check.value)) entry.raw_input = raw.slice(0, 120);
+    results.push(entry);
+  }
+  return results;
+}
+
+export function normalizeAthleteRow(row: Row, mapping: Mapping, tests: TestTypeRange[] = []): NormalizedRow {
   const errors: string[] = [];
   const warnings: string[] = [];
   const n: Record<string, unknown> = {};
@@ -178,6 +277,7 @@ export function normalizeAthleteRow(row: Row, mapping: Mapping): NormalizedRow {
     n[key] = v;
   };
   setText("display_name", 120);
+  setText("combine_number", 40);
   setText("team", 120);
   setText("school_public", 160);
   setText("school", 160);
@@ -204,13 +304,33 @@ export function normalizeAthleteRow(row: Row, mapping: Mapping): NormalizedRow {
     if (v) n.current_grade = v;
     else warnings.push(`Grade "${gr}" was not understood.`);
   }
-  for (const key of ["primary_position", "secondary_position"] as const) {
-    const raw = get(row, mapping, key);
-    if (!raw) continue;
-    const pos = parsePosition(raw);
-    if (pos) n[key] = pos;
-    else warnings.push(`Position "${raw}" is not recognized and was skipped.`);
+
+  // Primary & secondary positions (support slash/comma-separated dual positions like "QB / WR" in primary_position)
+  const rawPrimary = get(row, mapping, "primary_position");
+  const rawSecondary = get(row, mapping, "secondary_position");
+  if (rawPrimary) {
+    const direct = parsePosition(rawPrimary);
+    if (direct) {
+      n.primary_position = direct;
+    } else {
+      const parts = rawPrimary.split(/[/,&;]+/).map((p) => p.trim()).filter(Boolean);
+      const parsedParts = parts.map(parsePosition).filter((p): p is string => Boolean(p));
+      if (parsedParts.length > 0) {
+        n.primary_position = parsedParts[0];
+        if (!rawSecondary && parsedParts.length > 1 && parsedParts[1] !== parsedParts[0]) {
+          n.secondary_position = parsedParts[1];
+        }
+      } else {
+        warnings.push(`Position "${rawPrimary}" is not recognized and was skipped.`);
+      }
+    }
   }
+  if (rawSecondary) {
+    const pos = parsePosition(rawSecondary);
+    if (pos) n.secondary_position = pos;
+    else warnings.push(`Position "${rawSecondary}" is not recognized and was skipped.`);
+  }
+
   const st = get(row, mapping, "state");
   if (st) {
     const v = parseState(st);
@@ -236,6 +356,12 @@ export function normalizeAthleteRow(row: Row, mapping: Mapping): NormalizedRow {
     if (v && year >= 2000 && v <= new Date().toISOString().slice(0, 10)) n.birth_date = v;
     else warnings.push("Birth date was not understood or is out of range and was skipped.");
   }
+  const ageRaw = get(row, mapping, "reported_age");
+  if (ageRaw) {
+    const v = parseAge(ageRaw);
+    if (v) n.reported_age = v;
+    else warnings.push(`Age "${ageRaw}" was not understood and was skipped.`);
+  }
   const em = get(row, mapping, "parent_email");
   if (em) {
     const v = parseEmail(em);
@@ -248,10 +374,19 @@ export function normalizeAthleteRow(row: Row, mapping: Mapping): NormalizedRow {
     if (urls.length) n.highlight_urls = urls.slice(0, 6);
     if (rejected.length) warnings.push("Highlight links must be https:// and valid; some were skipped.");
   }
-  for (const key of ["awards", "achievements"] as const) {
-    const raw = get(row, mapping, key);
-    if (raw) n[key] = splitList(raw).slice(0, 20);
+
+  const awardsRaw = get(row, mapping, "awards");
+  const awardCatRaw = get(row, mapping, "award_category");
+  const awardDivRaw = get(row, mapping, "award_division");
+  if (awardsRaw || awardCatRaw) {
+    const { labels, structured } = parseStructuredAwards(awardsRaw, awardCatRaw, awardDivRaw);
+    if (labels.length) n.awards = labels;
+    if (structured.length) n.structured_awards = structured;
   }
+
+  const achievementsRaw = get(row, mapping, "achievements");
+  if (achievementsRaw) n.achievements = splitList(achievementsRaw).slice(0, 20);
+
   const ext = get(row, mapping, "external_id");
   if (ext) n.external_id = ext.slice(0, 120);
   const aid = get(row, mapping, "athlete_id");
@@ -259,49 +394,35 @@ export function normalizeAthleteRow(row: Row, mapping: Mapping): NormalizedRow {
     if (isUuid(aid)) n.athlete_id = aid.toLowerCase();
     else warnings.push("22 NEXT GEN athlete ID is not a valid ID and was ignored.");
   }
+
+  // Optional inline combine test columns mapped during an athlete import
+  const mappedTestCols = tests.filter((t) => Boolean(mapping[`test:${t.slug}`]));
+  if (mappedTestCols.length > 0) {
+    const results = parseRowResults(row, mapping, mappedTestCols, errors, warnings);
+    if (results.length > 0) n.results = results;
+  }
+
   return { normalized: n, errors, warnings };
 }
 
-export type ResultEntry = { test_slug: string; value: number; attempt: number; protocol: string; tested_on: string | null };
-
 export function normalizeResultRow(row: Row, mapping: Mapping, tests: TestTypeRange[]): NormalizedRow {
-  const base = normalizeAthleteRow(row, mapping);
-  const hasKey = Boolean(base.normalized.external_id || base.normalized.athlete_id);
+  const base = normalizeAthleteRow(row, mapping, []);
+  const hasKey = Boolean(base.normalized.external_id || base.normalized.athlete_id || base.normalized.combine_number);
   const errors = hasKey ? base.errors.filter((e) => !/name is missing/i.test(e)) : [...base.errors];
   const warnings = [...base.warnings];
   const identity: Record<string, unknown> = {};
-  for (const k of ["first_name", "last_name", "graduation_year", "team", "parent_email", "external_id", "athlete_id"]) if (base.normalized[k] !== undefined) identity[k] = base.normalized[k];
-
-  const protocolRaw = get(row, mapping, "protocol");
-  const protocol = protocolRaw ? protocolRaw.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "standard" : "standard";
-  const dateRaw = get(row, mapping, "tested_on");
-  let tested_on: string | null = null;
-  if (dateRaw) {
-    tested_on = parseDate(dateRaw);
-    if (!tested_on) warnings.push(`Test date "${dateRaw}" was not understood and was skipped.`);
+  for (const k of ["first_name", "last_name", "graduation_year", "team", "parent_email", "external_id", "athlete_id", "combine_number", "structured_awards"]) {
+    if (base.normalized[k] !== undefined) identity[k] = base.normalized[k];
   }
 
-  const results: ResultEntry[] = [];
-  for (const t of tests) {
-    const raw = get(row, mapping, `test:${t.slug}`);
-    if (!raw) continue;
-    const parsed = parseMeasurement(raw, t.unit);
-    if (parsed === null) {
-      errors.push(`${t.name}: "${raw}" is not a number.`);
-      continue;
-    }
-    const check = validateCombineValue(parsed, { min: t.min_value, max: t.max_value, name: t.name, unit: t.unit });
-    if (!check.ok) {
-      errors.push(check.error);
-      continue;
-    }
-    results.push({ test_slug: t.slug, value: check.value, attempt: 1, protocol, tested_on });
+  const results = parseRowResults(row, mapping, tests, errors, warnings);
+  const structuredAwards = (identity.structured_awards as StructuredAwardEntry[] | undefined) ?? [];
+  if (results.length === 0 && structuredAwards.length === 0 && errors.length === 0) {
+    warnings.push("No result or award values found in this row.");
   }
-  if (results.length === 0 && errors.length === 0) warnings.push("No result values found in this row.");
   return { normalized: { ...identity, results }, errors, warnings };
 }
 
 export function normalizeRow(kind: ImportKind, row: Row, mapping: Mapping, tests: TestTypeRange[]): NormalizedRow {
-  return kind === "athletes" ? normalizeAthleteRow(row, mapping) : normalizeResultRow(row, mapping, tests);
+  return kind === "athletes" ? normalizeAthleteRow(row, mapping, tests) : normalizeResultRow(row, mapping, tests);
 }
-
