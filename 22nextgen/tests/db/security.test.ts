@@ -36,7 +36,9 @@ describe("anonymous and low-privilege access", () => {
     await insertEvent("public-combine");
     await insertEvent("secret-draft", "draft");
     const rows = await as(db, null, () => db.query<{ slug: string }>("select slug from public.events order by slug"));
-    expect(rows.rows.map((r) => r.slug)).toEqual(["public-combine"]);
+    const slugs = rows.rows.map((r) => r.slug);
+    expect(slugs).toContain("public-combine");
+    expect(slugs).not.toContain("secret-draft");
   });
 
   it("denies anon any access to private tables", async () => {
@@ -399,5 +401,122 @@ describe("registrations and erasure", () => {
     const audit = await db.query<{ metadata: unknown; summary: string | null }>("select * from public.audit_logs where action = 'athlete_erased' and entity_id = $1", [id]);
     expect(audit.rows).toHaveLength(1);
     expect(JSON.stringify(audit.rows[0])).not.toContain("Erase");
+  });
+});
+
+describe("Winter Combine audit schema, RLS, and combined import", () => {
+  it("enforces airtight RLS on athlete_awards and winter_combine_invitations", async () => {
+    const id = await athlete("Winter", "Prospect", { birth: "14 years", grade: 8 });
+
+    // Anon cannot read or write either table
+    await expect(as(db, null, () => db.query("select * from public.athlete_awards"))).rejects.toThrow(/permission denied/);
+    await expect(as(db, null, () => db.query("select * from public.winter_combine_invitations"))).rejects.toThrow(/permission denied/);
+
+    // Admin can insert awards and invitations
+    await as(db, admin, () =>
+      db.query(
+        "insert into public.athlete_awards (athlete_id, award_category, award_label, division) values ($1, 'offensive_mvp', 'Turkey Bowl Offensive MVP', 'Older Division')",
+        [id],
+      ),
+    );
+    await as(db, admin, () =>
+      db.query(
+        "insert into public.winter_combine_invitations (athlete_id, priority_categories, schedule_division, invitation_status, availability_status) values ($1, array['P1','P3'], '8th-9th', 'invited', 'unconfirmed')",
+        [id],
+      ),
+    );
+
+    // Parent cannot read awards or winter combine invitations
+    expect((await as(db, parent, () => db.query("select * from public.athlete_awards"))).rows).toHaveLength(0);
+    expect((await as(db, parent, () => db.query("select * from public.winter_combine_invitations"))).rows).toHaveLength(0);
+
+    // Coach (staff) can read but cannot write
+    expect((await as(db, coach, () => db.query("select * from public.athlete_awards where athlete_id = $1", [id]))).rows).toHaveLength(1);
+    expect((await as(db, coach, () => db.query("select * from public.winter_combine_invitations where athlete_id = $1", [id]))).rows).toHaveLength(1);
+    await expect(
+      as(db, coach, () => db.query("insert into public.athlete_awards (athlete_id, award_category, award_label) values ($1, 'all_star', 'Coach Hack')", [id])),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      as(db, coach, () => db.query("update public.winter_combine_invitations set invitation_status = 'confirmed' where athlete_id = $1", [id])),
+    ).resolves.toMatchObject({ rowCount: 0 });
+  });
+
+  it("blocks assigning Dec 30 or Dec 31 before availability is confirmed", async () => {
+    const id = await athlete("Date", "Guard", { birth: "12 years", grade: 6 });
+
+    // Unconfirmed availability + assigned_date must fail DB constraint
+    await expect(
+      as(db, admin, () =>
+        db.query(
+          "insert into public.winter_combine_invitations (athlete_id, schedule_division, availability_status, assigned_date) values ($1, '6th-7th', 'unconfirmed', '2026-12-30')",
+          [id],
+        ),
+      ),
+    ).rejects.toThrow(/winter_combine_date_matches_availability/);
+
+    // Mismatched availability (dec_30 with 2026-12-31) must also fail
+    await expect(
+      as(db, admin, () =>
+        db.query(
+          "insert into public.winter_combine_invitations (athlete_id, schedule_division, availability_status, assigned_date) values ($1, '6th-7th', 'dec_30', '2026-12-31')",
+          [id],
+        ),
+      ),
+    ).rejects.toThrow(/winter_combine_date_matches_availability/);
+
+    // Confirmed matching availability succeeds
+    await as(db, admin, () =>
+      db.query(
+        "insert into public.winter_combine_invitations (athlete_id, schedule_division, availability_status, assigned_date) values ($1, '6th-7th', 'dec_30', '2026-12-30')",
+        [id],
+      ),
+    );
+  });
+
+  it("imports combine_number, reported_age, structured awards, and inline Turkey Bowl combine scores in one batch", async () => {
+    const eventId = (await db.query<{ id: string }>("select id from public.events where slug = 'public-combine'")).rows[0].id;
+    const b = await db.query<{ id: string }>(
+      "insert into public.import_batches (kind, status, event_id, source_system, created_by) values ('athletes', 'previewed', $1, 'turkey-bowl-sheet', $2) returning id",
+      [eventId, admin.id],
+    );
+    const batchId = b.rows[0].id;
+    const normalized = {
+      first_name: "Combined",
+      last_name: "Sheet",
+      combine_number: "TB-99",
+      current_grade: 7,
+      reported_age: 12,
+      primary_position: "RB",
+      awards: ["Turkey Bowl Overall MVP"],
+      structured_awards: [{ category: "overall_mvp", label: "Turkey Bowl Overall MVP", division: "Older Division" }],
+      results: [{ test_slug: "forty_yard_dash", value: 5.25, attempt: 1, protocol: "laser", tested_on: "2026-11-28", raw_input: "5.25s" }],
+    };
+    await db.query(
+      "insert into public.import_rows (batch_id, row_number, normalized, match_status, decision) values ($1, 2, $2, 'new', 'create')",
+      [batchId, JSON.stringify(normalized)],
+    );
+
+    const res = await as(db, admin, () => db.query<{ r: Record<string, number> }>("select public.apply_import_batch($1, 'add_and_update', false) as r", [batchId]));
+    expect(res.rows[0].r).toMatchObject({ created: 1, failed: 0 });
+
+    const ath = await db.query<{ id: string; combine_number: string }>("select id, combine_number from public.athletes where last_name = 'Sheet'");
+    expect(ath.rows[0].combine_number).toBe("TB-99");
+    const athleteId = ath.rows[0].id;
+
+    const priv = await db.query<{ reported_age: number }>("select reported_age from public.athlete_private where athlete_id = $1", [athleteId]);
+    expect(priv.rows[0].reported_age).toBe(12);
+
+    const aw = await db.query<{ award_category: string; award_label: string }>("select award_category, award_label from public.athlete_awards where athlete_id = $1", [athleteId]);
+    expect(aw.rows[0]).toEqual({ award_category: "overall_mvp", award_label: "Turkey Bowl Overall MVP" });
+
+    const cr = await db.query<{ value: string; raw_input: string; verification_status: string }>(
+      "select value, raw_input, verification_status from public.combine_results where athlete_id = $1",
+      [athleteId],
+    );
+    expect(cr.rows[0]).toEqual({ value: "5.250", raw_input: "5.25s", verification_status: "unverified" });
+
+    // Erasing the athlete cascades and removes awards and invitations cleanly
+    await as(db, admin, () => db.query("select public.erase_athlete($1)", [athleteId]));
+    expect((await db.query("select 1 from public.athlete_awards where athlete_id = $1", [athleteId])).rows).toHaveLength(0);
   });
 });

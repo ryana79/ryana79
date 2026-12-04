@@ -132,7 +132,7 @@ describe("result row normalization", () => {
     expect(r.errors).toEqual([]);
     expect(r.normalized.results).toEqual([
       { test_slug: "forty_yard_dash", value: 5.2, attempt: 1, protocol: "laser", tested_on: null },
-      { test_slug: "broad_jump", value: 86, attempt: 1, protocol: "laser", tested_on: null },
+      { test_slug: "broad_jump", value: 86, attempt: 1, protocol: "laser", tested_on: null, raw_input: `7'2"` },
     ]);
   });
   it("rejects implausible and non-numeric values", () => {
@@ -183,5 +183,73 @@ describe("import preview and duplicate detection", () => {
   it("result imports never create athletes", () => {
     const res = buildPreview({ kind: "combine_results", rows: [{ row_number: 2, raw: { F: "Nobody", L: "Here", "40": "5.0" } }], mapping: { first_name: "F", last_name: "L", "test:forty_yard_dash": "40" }, tests: TESTS, athletes: existing, sourceSystem: "sheet" });
     expect(res.rows[0]).toMatchObject({ match_status: "new", decision: "skip" });
+  });
+  it("supports combine_number, awards/MVP tags, dual positions, and combined Turkey Bowl athlete + score sheets", () => {
+    const headers = ["Combine #", "First Name", "Last Name", "Grade", "Age", "Position", "MVP Category", "Awards", "40-Yard Dash", "Broad Jump"];
+    const m = autoDetectMapping(headers, "athletes", TESTS);
+    expect(m).toMatchObject({
+      combine_number: "Combine #",
+      first_name: "First Name",
+      last_name: "Last Name",
+      current_grade: "Grade",
+      reported_age: "Age",
+      primary_position: "Position",
+      award_category: "MVP Category",
+      awards: "Awards",
+      "test:forty_yard_dash": "40-Yard Dash",
+      "test:broad_jump": "Broad Jump",
+    });
+
+    const norm = normalizeAthleteRow(
+      {
+        "Combine #": "TB-42",
+        "First Name": "Devon",
+        "Last Name": "Brooks",
+        Grade: "7th",
+        Age: "12",
+        Position: "QB / WR",
+        "MVP Category": "Offensive MVP",
+        Awards: "All-Star Selection",
+        "40-Yard Dash": "5.15s",
+        "Broad Jump": `7'4"`,
+      },
+      m,
+      TESTS,
+    );
+    expect(norm.errors).toEqual([]);
+    expect(norm.normalized).toMatchObject({
+      combine_number: "TB-42",
+      current_grade: 7,
+      reported_age: 12,
+      primary_position: "QB",
+      secondary_position: "WR",
+      awards: ["All-Star Selection", "Offensive MVP"],
+    });
+    expect(norm.normalized.structured_awards).toEqual([
+      { category: "all_star", label: "All-Star Selection", division: null },
+      { category: "offensive_mvp", label: "Offensive MVP", division: null },
+    ]);
+    expect(norm.normalized.results).toEqual([
+      { test_slug: "forty_yard_dash", value: 5.15, attempt: 1, protocol: "standard", tested_on: null, raw_input: "5.15s" },
+      { test_slug: "broad_jump", value: 88, attempt: 1, protocol: "standard", tested_on: null, raw_input: `7'4"` },
+    ]);
+
+    // Matching by combine_number on combine_results import
+    const withCombineNum: MatchableAthlete[] = [
+      { id: "33333333-3333-4333-8333-333333333333", first_name: "Devon", last_name: "Brooks", graduation_year: 2032, team: "Sharks", combine_number: "TB-42" },
+    ];
+    const preview = buildPreview({
+      kind: "combine_results",
+      rows: [{ row_number: 2, raw: { CN: "TB-42", "40": "5.12" } }],
+      mapping: { combine_number: "CN", "test:forty_yard_dash": "40" },
+      tests: TESTS,
+      athletes: withCombineNum,
+      sourceSystem: "turkey-bowl",
+    });
+    expect(preview.rows[0]).toMatchObject({
+      match_status: "matched",
+      matched_athlete_id: "33333333-3333-4333-8333-333333333333",
+      decision: "link",
+    });
   });
 });

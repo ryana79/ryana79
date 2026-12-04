@@ -45,6 +45,7 @@ export function buildPreview(input: PreviewInput): { rows: PreviewRow[]; summary
     const probe = {
       internal_id: (n.athlete_id as string | undefined) ?? null,
       external_id: (n.external_id as string | undefined) ?? null,
+      combine_number: (n.combine_number as string | undefined) ?? null,
       source_system: input.sourceSystem,
       first_name: (n.first_name as string | undefined) ?? null,
       last_name: (n.last_name as string | undefined) ?? null,

@@ -101,7 +101,7 @@ export function EventForm({ eventId, initial, sponsors, status }: { eventId: str
           <fieldset className="md:col-span-4">
             <legend className="mb-1.5 text-sm font-medium text-white/85">Eligible grades</legend>
             <div className="flex flex-wrap gap-2">
-              {Array.from({ length: 10 }, (_, i) => String(i + 3)).map((g) => (
+              {Array.from({ length: 11 }, (_, i) => String(i + 2)).map((g) => (
                 <label key={g} className="flex cursor-pointer items-center gap-2 rounded-md border border-white/15 px-3 py-1.5 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand/15"><input type="checkbox" value={g} className="accent-[#147dff]" {...register("eligible_grades")} />{g}</label>
               ))}
             </div>

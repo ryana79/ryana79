@@ -14,9 +14,9 @@ import { ImageField } from "./image-field";
 import { POSITIONS, REGIONS, US_STATES } from "@/lib/site";
 
 export const EMPTY_ATHLETE: AthleteFormInput = {
-  first_name: "", last_name: "", display_name: "", profile_image_path: "", graduation_year: "", current_grade: "", primary_position: "", secondary_position: "",
+  first_name: "", last_name: "", display_name: "", combine_number: "", profile_image_path: "", graduation_year: "", current_grade: "", primary_position: "", secondary_position: "",
   team: "", school_public: "", school: "", town: "", state: "NJ", region: "", height_in: "", weight_lb: "", highlight_urls: "", awards: "", achievements: "", bio: "",
-  featured_rank: "", birth_date: "", parent_name: "", parent_email: "", parent_phone: "", internal_notes: "",
+  featured_rank: "", birth_date: "", reported_age: "", parent_name: "", parent_email: "", parent_phone: "", internal_notes: "",
 };
 
 export function AthleteForm({ athleteId, initial }: { athleteId: string | null; initial: AthleteFormInput }) {
@@ -49,6 +49,7 @@ export function AthleteForm({ athleteId, initial }: { athleteId: string | null; 
           <Field label="First name" htmlFor="a-fn" error={err("first_name")} required><input id="a-fn" className="field" {...register("first_name")} /></Field>
           <Field label="Last name" htmlFor="a-ln" error={err("last_name")} required><input id="a-ln" className="field" {...register("last_name")} /></Field>
           <Field label="Display name" htmlFor="a-dn" hint="Optional nickname or preferred name."><input id="a-dn" className="field" {...register("display_name")} /></Field>
+          <Field label="Combine number" htmlFor="a-cn" error={err("combine_number")} hint="Bib / jersey number from combine check-in."><input id="a-cn" className="field" placeholder="e.g. 104" {...register("combine_number")} /></Field>
           <Field label="Graduation class" htmlFor="a-gy" error={err("graduation_year")}><input id="a-gy" inputMode="numeric" className="field" placeholder="2031" {...register("graduation_year")} /></Field>
           <Field label="Current grade" htmlFor="a-gr" error={err("current_grade")}><input id="a-gr" inputMode="numeric" className="field" {...register("current_grade")} /></Field>
           <Field label="Team / club" htmlFor="a-team"><input id="a-team" className="field" {...register("team")} /></Field>
@@ -73,8 +74,8 @@ export function AthleteForm({ athleteId, initial }: { athleteId: string | null; 
         <div className="mb-4"><Notice tone="amber" title="Youth privacy">Collect only what is needed. Birth date is used for age eligibility checks (athletes under 13 cannot be published).</Notice></div>
         <div className="grid gap-4 md:grid-cols-3">
           <Field label="Birth date" htmlFor="a-bd" error={err("birth_date")}><input id="a-bd" type="date" className="field" {...register("birth_date")} /></Field>
+          <Field label="Age (optional if no DOB)" htmlFor="a-age" error={err("reported_age")}><input id="a-age" inputMode="numeric" className="field" {...register("reported_age")} /></Field>
           <Field label="School (private)" htmlFor="a-school"><input id="a-school" className="field" {...register("school")} /></Field>
-          <span />
           <Field label="Parent / guardian name" htmlFor="a-pn"><input id="a-pn" className="field" {...register("parent_name")} /></Field>
           <Field label="Parent email" htmlFor="a-pe" error={err("parent_email")}><input id="a-pe" type="email" className="field" {...register("parent_email")} /></Field>
           <Field label="Parent phone" htmlFor="a-pp"><input id="a-pp" className="field" {...register("parent_phone")} /></Field>
