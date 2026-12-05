@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "bootstrap:owner": "tsx --env-file-if-exists=.env.local scripts/bootstrap-owner.ts"
+    "bootstrap:owner": "tsx --env-file-if-exists=.env.local scripts/bootstrap-owner.ts",
+    "awards:turkey-bowl": "tsx --env-file-if-exists=.env.local scripts/record-turkey-bowl-awards.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
