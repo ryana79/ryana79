@@ -34,7 +34,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   return (
     <div>
       <AdminPageHeader
-        title="Event leads"
+        title="Leads"
         description="Parent and guardian contacts. Unknown marketing permission stays out of the marketing send list."
         actions={
           <>
@@ -63,7 +63,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         <button type="submit" className={adminBtn.secondary}>Apply filters</button>
       </form>
       <DataTable
-        caption="Event leads"
+        caption="Leads"
         rows={(data ?? []).map((row) => ({ ...row, id: row.id as string }))}
         empty="No leads yet. The Turkey Bowl 2026 importer has not added contacts."
         columns={[

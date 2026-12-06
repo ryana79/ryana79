@@ -8,7 +8,6 @@ import { dbError, guardError } from "./common";
 import {
   AWARD_CATEGORIES,
   divisionForGrade,
-  WINTER_COMBINE_DRAFT_EVENT,
   WINTER_COMBINE_SLUG,
 } from "@/lib/audit/constants";
 import type { AwardCategory } from "@/lib/audit/types";
@@ -67,35 +66,6 @@ const invitationInputSchema = z
       }
     }
   });
-
-/**
- * One-click helper to create the FREE Winter Combine (Dec 30–31, 2026) draft event.
- * Never invents venue, address, or Jotform URL — leaves those empty for Colin to fill in.
- */
-export async function createWinterCombineDraftEvent(): Promise<ActionResult<{ id: string; alreadyExists: boolean }>> {
-  try {
-    const { supabase } = await assertCapability("events.manage");
-    const { data: existing } = await supabase
-      .from("events")
-      .select("id")
-      .eq("slug", WINTER_COMBINE_SLUG)
-      .maybeSingle();
-    if (existing) {
-      return okData({ id: existing.id, alreadyExists: true });
-    }
-    const { data, error } = await supabase
-      .from("events")
-      .insert(WINTER_COMBINE_DRAFT_EVENT)
-      .select("id")
-      .single();
-    if (error) return dbError("audit", error, "Winter Combine draft event");
-    revalidatePath("/admin/events");
-    revalidatePath("/admin/audit");
-    return okData({ id: data.id, alreadyExists: false });
-  } catch (e) {
-    return guardError("audit", e);
-  }
-}
 
 export async function updateWinterCombineInvitation(input: unknown): Promise<ActionResult> {
   try {

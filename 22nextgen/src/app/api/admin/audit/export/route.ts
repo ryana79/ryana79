@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       p_action: "export",
       p_entity_type: "winter_combine_audit",
       p_entity_id: format === "xlsx" ? "xlsx-9-sheets" : `csv-${section}`,
-      p_summary: `Exported Winter Combine audit (${format}${format === "csv" ? `:${section}` : ""}, ${report.summary.totalAthletes} athletes)`,
+      p_summary: `Exported combine audit (${format}${format === "csv" ? `:${section}` : ""}, ${report.summary.totalAthletes} athletes)`,
       p_metadata: {
         format,
         section: format === "csv" ? section : "all_9_sheets",

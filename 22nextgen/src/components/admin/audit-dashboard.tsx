@@ -108,7 +108,7 @@ function InvitationEditor({ athlete }: { athlete: AuditedAthlete }) {
         toast.error(res.error);
         return;
       }
-      toast.success(`Updated Winter Combine tracking for ${athlete.fullName}`);
+      toast.success(`Updated invite tracking for ${athlete.fullName}`);
       router.refresh();
     });
 
@@ -143,7 +143,7 @@ function InvitationEditor({ athlete }: { athlete: AuditedAthlete }) {
         className="field h-8 w-32 px-2 text-xs disabled:opacity-45"
         value={canAssignDate ? assignedDate : ""}
         disabled={!canAssignDate}
-        title={canAssignDate ? "Assign confirmed Winter Combine date" : "Confirm availability before assigning Dec 30 or Dec 31"}
+        title={canAssignDate ? "Assign confirmed date" : "Confirm availability before assigning Dec 30 or Dec 31"}
         onChange={(e) => setAssignedDate(e.target.value)}
       >
         <option value="">Date TBD</option>
@@ -203,7 +203,7 @@ function AthleteAuditTable({
                   ? "Missing Data & Tests Needed"
                   : "Reason for Selection & Reevaluation"}
             </th>
-            {mode === "master" ? <th className="px-3 py-3 font-semibold">Winter Combine Tracking</th> : null}
+            {mode === "master" ? <th className="px-3 py-3 font-semibold">Invite tracking</th> : null}
           </tr>
         </thead>
         <tbody className="divide-y divide-white/[0.05]">
@@ -393,10 +393,10 @@ export function AuditDashboard({ report }: { report: AuditReport }) {
         <StatCard label="P6 Missing Partial" value={s.partiallyMissingAthletes} hint="1–3 of 4 tests" />
       </div>
 
-      {/* Winter Combine Scheduling Overview (Section 7) */}
+      {/* Optional invite scheduling by grade division (tracking only — no public event is created here) */}
       <Panel
-        title="Winter Combine Scheduling — FREE (December 30–31, 2026)"
-        description="Same four grade-division time blocks run on both Dec 30 and Dec 31. Click a division to filter the tables below."
+        title="Invite scheduling by grade division"
+        description="Optional tracking for Dec 30 / Dec 31 availability. Click a division to filter the tables below. This does not create or publish an event."
       >
         <div className="mb-4">
           <Notice tone="amber" title="Do not auto-assign December 30 vs December 31">
@@ -809,7 +809,7 @@ export function AuditDashboard({ report }: { report: AuditReport }) {
               <Notice tone="amber" title="Read-only verification audit">
                 <span className="flex items-center gap-2">
                   <AlertTriangle className="size-4 shrink-0" />
-                  Stored combine results are never automatically changed or deleted. Use this list to re-test athletes at the Winter Combine, then record verified corrections via Results.
+                  Stored combine results are never automatically changed or deleted. Use this list to re-test athletes, then record verified corrections under Combine results.
                 </span>
               </Notice>
             ) : null}

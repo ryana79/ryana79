@@ -36,7 +36,7 @@ export function ContentForm({ initial }: { initial: SiteContentInput }) {
           toast.error(res.error);
           return;
         }
-        toast.success("Site content saved. Changes are live.");
+        toast.success("Website copy saved. Changes are live.");
       }),
     () => toast.error("Please fix the highlighted fields."),
   );
