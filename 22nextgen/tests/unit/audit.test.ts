@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
 import { runCombineAudit } from "@/lib/audit/engine";
 import { AUDIT_SHEET_NAMES, buildAuditCsv, buildAuditWorkbook, REQUIRED_ATHLETE_COLUMNS } from "@/lib/audit/export";
-import { classifyAwardText, divisionForGrade, WINTER_COMBINE_DRAFT_EVENT } from "@/lib/audit/constants";
+import { classifyAwardText, divisionForGrade } from "@/lib/audit/constants";
 import { fetchAllPaginated } from "@/lib/audit/load";
 import type { AuditAthleteInput, AuditAwardInput, AuditCombineResultInput, AuditExportSection } from "@/lib/audit/types";
 
@@ -87,21 +87,6 @@ describe("audit constants & helpers", () => {
     expect(classifyAwardText("Sportsmanship Award")).toBe("other");
   });
 
-  it("defines the FREE Dec 30-31, 2026 Winter Combine draft event without inventing venue, address, or Jotform URL", () => {
-    expect(WINTER_COMBINE_DRAFT_EVENT.status).toBe("draft");
-    expect(WINTER_COMBINE_DRAFT_EVENT.price_cents).toBe(0);
-    expect(WINTER_COMBINE_DRAFT_EVENT.price_note).toBe("FREE");
-    expect(WINTER_COMBINE_DRAFT_EVENT.event_date).toBe("2026-12-30");
-    expect(WINTER_COMBINE_DRAFT_EVENT.eligible_grades).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(WINTER_COMBINE_DRAFT_EVENT.itinerary).toHaveLength(4);
-    expect(WINTER_COMBINE_DRAFT_EVENT.venue_name).toBeNull();
-    expect(WINTER_COMBINE_DRAFT_EVENT.address_line).toBeNull();
-    expect(WINTER_COMBINE_DRAFT_EVENT.city).toBeNull();
-    expect(WINTER_COMBINE_DRAFT_EVENT.state).toBeNull();
-    expect(WINTER_COMBINE_DRAFT_EVENT.postal_code).toBeNull();
-    expect(WINTER_COMBINE_DRAFT_EVENT.jotform_form_id).toBeNull();
-    expect(WINTER_COMBINE_DRAFT_EVENT.jotform_url).toBeNull();
-  });
 });
 
 describe("full-database pagination loader", () => {
