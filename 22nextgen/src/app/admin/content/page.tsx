@@ -19,7 +19,7 @@ export default async function AdminContentPage() {
   const sp = { ...DEFAULT_SPONSOR_PACKAGES, ...((by.sponsor_packages as Partial<SponsorPackages>) ?? {}) };
   return (
     <div>
-      <AdminPageHeader title="Site content" description="Edit homepage copy, section visibility, membership promo, contact details and sponsor packages. No code changes required." />
+      <AdminPageHeader title="Website copy" description="Edit homepage text, section visibility, membership promo, contact details, and sponsor packages. No code changes required." />
       <ContentForm
         initial={{
           hero: { ...hp.hero, background_image_path: hp.hero.background_image_path ?? "" },

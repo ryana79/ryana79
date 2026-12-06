@@ -15,7 +15,7 @@ export default async function InquiriesPage({ searchParams }: { searchParams: Pr
   const { data, count } = await supabase.from("inquiries").select("*", { count: "exact" }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   return (
     <div>
-      <AdminPageHeader title="Inquiries" description="Messages from the Contact and Partners forms." />
+      <AdminPageHeader title="Messages" description="Messages from the Contact and Partners forms." />
       <DataTable
         caption="Inquiries"
         rows={data ?? []}

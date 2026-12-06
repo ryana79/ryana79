@@ -12,7 +12,7 @@ export default async function MembershipsPage() {
   return (
     <div className="space-y-4">
       <AdminPageHeader title="Memberships" description="NEXT GEN+ subscriber records." />
-      <Notice tone="amber" title="Billing is not connected">The membership data model is ready for Stripe (customer, subscription and period fields), but no checkout or webhook is implemented. No one can be charged and no membership rows are created automatically. The displayed price and benefits are edited under Site content.</Notice>
+      <Notice tone="amber" title="Billing is not connected">The membership data model is ready for Stripe (customer, subscription and period fields), but no checkout or webhook is implemented. No one can be charged and no membership rows are created automatically. The displayed price and benefits are edited under Website copy.</Notice>
       <DataTable
         caption="Memberships"
         rows={data ?? []}
