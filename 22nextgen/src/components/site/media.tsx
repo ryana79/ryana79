@@ -31,5 +31,6 @@ export function MediaImage({
 }) {
   const src = mediaUrl(path);
   if (!src) return <CinematicPlaceholder className={cn("size-full", className)} label={placeholderLabel} />;
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={cn("object-cover", className)} />;
+  // unoptimized: bypass /_next/image (Vercel 402 when image optimization quota is exhausted)
+  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} unoptimized className={cn("object-cover", className)} />;
 }
