@@ -26,11 +26,13 @@ function db() {
 // ---------------------------------------------------------------- events
 export async function getUpcomingEvents(limit = 6): Promise<EventRow[]> {
   return safe("upcoming-events", [], async () => {
+    const today = todayInNJ();
+    // Keep turkey-bowl in the upcoming set after its date so mergeTurkeyBowl can carry stored media.
     const { data, error } = await db()
       .from("events")
       .select("*")
       .eq("status", "published")
-      .gte("event_date", todayInNJ())
+      .or(`event_date.gte.${today},slug.eq.turkey-bowl`)
       .order("event_date", { ascending: true })
       .limit(limit);
     if (error) throw error;
@@ -44,7 +46,10 @@ export async function listEvents(params: EventListParams = {}): Promise<EventRow
   return safe("list-events", [], async () => {
     let q = db().from("events").select("*").eq("status", "published");
     const today = todayInNJ();
-    q = params.past ? q.lt("event_date", today).order("event_date", { ascending: false }) : q.gte("event_date", today).order("event_date", { ascending: true });
+    q = params.past
+      ? q.lt("event_date", today).order("event_date", { ascending: false })
+      : // Keep turkey-bowl available for mergeTurkeyBowl media even after the event date.
+        q.or(`event_date.gte.${today},slug.eq.turkey-bowl`).order("event_date", { ascending: true });
     if (params.type) q = q.eq("event_type", params.type);
     if (params.region) q = q.eq("region", params.region);
     const { data, error } = await q.limit(100);
