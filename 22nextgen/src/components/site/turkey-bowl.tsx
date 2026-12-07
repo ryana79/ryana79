@@ -5,6 +5,8 @@ import { ButtonLink } from "./btn";
 import { Section } from "./section";
 import { InquiryForm } from "@/components/forms/inquiry-form";
 import { TrackView } from "./track";
+import { MediaImage } from "./media";
+import { MediaGallery } from "./media-gallery";
 import { TurkeyBowlArt } from "./turkey-bowl-art";
 import { TurkeyBowlMobileBar } from "./turkey-bowl-bar";
 import { eventJsonLd, jsonLdString } from "@/lib/seo";
@@ -53,7 +55,21 @@ export function TurkeyBowlPage({ event }: { event: EventRow }) {
             </div>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">{TURKEY_BOWL_COPY.intro}</p>
           </div>
-          <TurkeyBowlArt className="hidden min-h-[26rem] rounded-2xl border border-white/10 shadow-[0_30px_80px_-40px_rgba(20,125,255,0.8)] lg:flex" />
+          {event.hero_image_path || event.card_image_path ? (
+            <div className="relative hidden min-h-[26rem] overflow-hidden rounded-2xl border border-white/10 shadow-[0_30px_80px_-40px_rgba(20,125,255,0.8)] lg:block">
+              <MediaImage
+                path={event.hero_image_path ?? event.card_image_path}
+                alt=""
+                sizes="(min-width: 1024px) 40vw, 100vw"
+                priority
+                className="size-full"
+                placeholderLabel={`${TURKEY_BOWL_COPY.title} artwork`}
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" aria-hidden />
+            </div>
+          ) : (
+            <TurkeyBowlArt className="hidden min-h-[26rem] rounded-2xl border border-white/10 shadow-[0_30px_80px_-40px_rgba(20,125,255,0.8)] lg:flex" />
+          )}
         </div>
       </header>
 
@@ -115,6 +131,12 @@ export function TurkeyBowlPage({ event }: { event: EventRow }) {
             ))}
           </ul>
         </section>
+
+        {event.gallery.length ? (
+          <div className="mt-14 sm:mt-16">
+            <MediaGallery items={event.gallery} />
+          </div>
+        ) : null}
 
         <section id="future-events" aria-labelledby="future-heading" className="scroll-mt-24 mt-14 max-w-2xl sm:mt-16">
           <h2 id="future-heading" className="display-xl text-4xl sm:text-5xl">Future events</h2>
