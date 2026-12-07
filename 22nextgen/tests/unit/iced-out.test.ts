@@ -1,0 +1,12 @@
+import { describe, expect, it } from "vitest";
+import { ICED_OUT, ICED_OUT_SIGNUP_URL } from "@/lib/events/iced-out";
+
+describe("ICED OUT campaign", () => {
+  it("points signup at the official Jotform and ships both flyer assets", () => {
+    expect(ICED_OUT.signupUrl).toBe(ICED_OUT_SIGNUP_URL);
+    expect(ICED_OUT.signupUrl).toMatch(/^https:\/\/form\.jotform\.com\/263376355201050$/);
+    expect(ICED_OUT.programImage.src).toBe("/promo/iced-out/program.jpg");
+    expect(ICED_OUT.scheduleImage.src).toBe("/promo/iced-out/schedule.jpg");
+    expect(ICED_OUT.sessions).toHaveLength(4);
+  });
+});

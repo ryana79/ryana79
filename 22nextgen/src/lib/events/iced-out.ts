@@ -1,0 +1,31 @@
+/** Homepage campaign for the ICED OUT 8-week football program (marketing flyers only). */
+export const ICED_OUT_SIGNUP_URL = "https://form.jotform.com/263376355201050";
+
+export const ICED_OUT = {
+  brand: "ICED OUT",
+  presentedBy: "22 Fitness × 22 NEXT GEN",
+  programLabel: "8-Week Football Program",
+  support: "Jan 9 – Feb 28, 2027 · Monroe, NJ · Saturday Offense · Sunday Defense",
+  ctaLabel: "Sign Up",
+  signupUrl: ICED_OUT_SIGNUP_URL,
+  programImage: {
+    src: "/promo/iced-out/program.jpg",
+    alt: "ICED OUT 8-week football program flyer — performance, speed, agility, footwork, and football development. Scan to sign up.",
+    width: 1080,
+    height: 1350,
+  },
+  scheduleImage: {
+    src: "/promo/iced-out/schedule.jpg",
+    alt: "ICED OUT schedule flyer — grade group session times for Saturday offense and Sunday defense in Monroe, NJ.",
+    width: 1122,
+    height: 1402,
+  },
+  scheduleTitle: "Grade groups & times",
+  scheduleNote: "Proposed times · 75 minutes per session. Times and groupings may change based on enrollment.",
+  sessions: [
+    { grades: "Grades 2–3", time: "10:00–11:15 AM ET" },
+    { grades: "Grades 4–5", time: "11:30 AM–12:45 PM ET" },
+    { grades: "Grades 6–8", time: "1:00–2:15 PM ET" },
+    { grades: "High School (9–12)", time: "2:30–3:45 PM ET" },
+  ],
+} as const;

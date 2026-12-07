@@ -160,6 +160,24 @@
     radial-gradient(45% 45% at 8% 100%, rgba(20, 125, 255, 0.22), transparent 70%),
     linear-gradient(180deg, #0a0f1a 0%, #080808 78%);
 }
+.iced-hero {
+  background:
+    radial-gradient(55% 50% at 82% 18%, rgba(125, 211, 252, 0.18), transparent 60%),
+    radial-gradient(40% 45% at 12% 88%, rgba(14, 116, 144, 0.28), transparent 70%),
+    linear-gradient(180deg, #04101f 0%, #080808 85%);
+}
+.iced-panel {
+  background:
+    radial-gradient(50% 60% at 90% 20%, rgba(125, 211, 252, 0.12), transparent 55%),
+    linear-gradient(180deg, #07111d 0%, #080808 100%);
+}
+.iced-cta {
+  background: #0b3a6e;
+  box-shadow: 0 12px 36px -14px rgba(56, 189, 248, 0.85);
+}
+.iced-cta:hover {
+  background: #0f4c8a;
+}
 .yard-lines {
   background-image: repeating-linear-gradient(
     105deg,
