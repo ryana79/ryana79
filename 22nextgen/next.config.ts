@@ -18,6 +18,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
+    // Serve public-media directly from Supabase. Vercel Image Optimization returns
+    // 402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED on this project once quota is hit,
+    // which shows as broken-image placeholders in the Turkey Bowl gallery and elsewhere.
+    unoptimized: true,
     remotePatterns: supabase
       ? [
           {
