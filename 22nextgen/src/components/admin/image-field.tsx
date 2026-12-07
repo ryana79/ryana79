@@ -37,7 +37,7 @@ export function ImageField({ value, onChange, folder, label, hint }: { value: st
       <p className="mb-1.5 text-sm font-medium text-white/85">{label}</p>
       <div className="flex items-start gap-4">
         <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-white/20 bg-white/[0.03]">
-          {url ? <Image src={url} alt="" fill sizes="96px" className="object-cover" /> : <ImagePlus className="size-6 text-white/30" />}
+          {url ? <Image src={url} alt="" fill sizes="96px" unoptimized className="object-cover" /> : <ImagePlus className="size-6 text-white/30" />}
         </div>
         <div className="space-y-2">
           <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" aria-label={`Upload ${label}`} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
