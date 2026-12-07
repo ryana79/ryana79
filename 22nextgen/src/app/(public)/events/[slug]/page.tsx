@@ -40,10 +40,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
   }
   if (slug === TURKEY_BOWL_SLUG) {
+    const data = await getEventBySlug(slug);
+    const event = asPublicTurkeyBowl(data?.event);
+    const image = mediaUrl(event.hero_image_path ?? event.card_image_path);
+    const description = "Registration is closed for the November 28, 2026 Turkey Bowl Youth Combine + Clinic at Lombardi Field in Old Bridge, NJ. Check-in times for grades 3–9.";
     return {
       title: TURKEY_BOWL_COPY.title,
-      description: "Registration is closed for the November 28, 2026 Turkey Bowl Youth Combine + Clinic at Lombardi Field in Old Bridge, NJ. Check-in times for grades 3–9.",
+      description,
       alternates: { canonical: `/events/${TURKEY_BOWL_SLUG}` },
+      openGraph: { title: TURKEY_BOWL_COPY.title, description, type: "website", url: `/events/${TURKEY_BOWL_SLUG}`, images: image ? [{ url: image }] : undefined },
+      twitter: { card: "summary_large_image", title: TURKEY_BOWL_COPY.title, description, images: image ? [image] : undefined },
     };
   }
   const data = await getEventBySlug(slug);

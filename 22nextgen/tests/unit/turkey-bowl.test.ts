@@ -12,6 +12,18 @@ describe("Turkey Bowl public event", () => {
     expect(directionsFor(event)).toContain("query_place_id=ChIJGR0zOdHNw4kR34MkxjntzTI");
   });
 
+  it("keeps uploaded hero, card, and gallery media from the stored row", () => {
+    const event = asPublicTurkeyBowl({
+      ...TURKEY_BOWL_EVENT,
+      hero_image_path: "events/turkey-bowl/hero/demo.jpg",
+      card_image_path: "events/turkey-bowl/card/demo.jpg",
+      gallery: [{ path: "events/turkey-bowl/gallery/demo.jpg", alt: "Turkey Bowl" }],
+    });
+    expect(event.hero_image_path).toBe("events/turkey-bowl/hero/demo.jpg");
+    expect(event.card_image_path).toBe("events/turkey-bowl/card/demo.jpg");
+    expect(event.gallery).toEqual([{ path: "events/turkey-bowl/gallery/demo.jpg", alt: "Turkey Bowl" }]);
+  });
+
   it("shows on upcoming and combine lists, and stays off other filters", () => {
     expect(mergeTurkeyBowl([]).map((event) => event.slug)).toEqual(["turkey-bowl"]);
     expect(mergeTurkeyBowl([], { type: "combine" })).toHaveLength(1);

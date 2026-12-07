@@ -130,6 +130,7 @@ export function asPublicTurkeyBowl(row?: EventRow | null): EventRow {
     status: "published",
     hero_image_path: row?.hero_image_path ?? null,
     card_image_path: row?.card_image_path ?? null,
+    gallery: row?.gallery ?? [],
   };
 }
 
