@@ -24,7 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="min-h-dvh bg-[#080808] text-white">
       <header className="border-b border-white/10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/" aria-label="22 NEXT GEN home"><Wordmark /></Link>
+          <Wordmark />
           <form action={signOut}><button className="text-sm text-white/60 hover:text-white">Sign out</button></form>
         </div>
         <nav aria-label="Dashboard" className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2 text-sm">
