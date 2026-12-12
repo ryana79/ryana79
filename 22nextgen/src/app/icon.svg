@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="blue" x2="0.3" y2="1">
+      <stop stop-color="#148aff"/>
+      <stop offset="1" stop-color="#0044cc"/>
+    </linearGradient>
+    <path id="two" d="M9 26v-4q0-9 9-9h4q9 0 9 9v3q0 5-5 10l-8 8h13v8H9v-7q0-3 4-7l8-9q2-2 2-4v-1q0-3-3-3t-3 3v3Z"/>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#blue)"/>
+  <g fill="white" transform="translate(5.6 0) skewX(-10)">
+    <use href="#two"/>
+    <use href="#two" x="25"/>
+  </g>
+</svg>

@@ -10,6 +10,7 @@ import { ButtonLink } from "@/components/site/btn";
 import { athleteName, formatEventDate, formatHeight, formatMeasurement, formatWeight } from "@/lib/format";
 import { parseVideoUrl } from "@/lib/video";
 import { isAthleteIndexable } from "@/lib/privacy";
+import { socialDefaults } from "@/lib/share";
 import { mediaUrl } from "@/lib/media";
 
 export const revalidate = 60;
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: `${name}${desc ? `: ${desc}.` : "."} Verified combine results and profile on 22 NEXT GEN.`,
     alternates: { canonical: `/athletes/${a.slug}` },
     robots: isAthleteIndexable() ? { index: true, follow: true } : { index: false, follow: false },
-    openGraph: { title: `${name} | 22 NEXT GEN`, description: desc, images: image ? [{ url: image }] : undefined },
+    openGraph: { ...socialDefaults, title: `${name} | 22 NEXT GEN`, description: desc, images: image ? [{ url: image }] : socialDefaults.images },
   };
 }
 

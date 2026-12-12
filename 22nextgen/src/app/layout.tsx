@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { BRAND } from "@/lib/site";
+import { socialDefaults } from "@/lib/share";
 import { siteUrl } from "@/lib/env";
 import "./globals.css";
 
@@ -18,14 +19,8 @@ export const metadata: Metadata = {
   title: { default: `${BRAND.name} | ${BRAND.slogan}`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
   applicationName: BRAND.name,
-  openGraph: {
-    type: "website",
-    siteName: BRAND.name,
-    title: `${BRAND.name} | ${BRAND.slogan}`,
-    description: BRAND.description,
-    url: siteUrl,
-  },
-  twitter: { card: "summary_large_image", title: BRAND.name, description: BRAND.description },
+  openGraph: socialDefaults,
+  twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
 };
 

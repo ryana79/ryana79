@@ -4,6 +4,7 @@ import { getFeaturedAthletes, getLatestArticles, getLeaderboard, getSponsors, ge
 import { EventPromoSection, FeaturedAthletesSection, LeaderboardsSection, MembershipPromo, NewsSection, SponsorsSection, UpcomingEventsSection } from "@/components/site/home-sections";
 import { IcedOutHero, IcedOutScheduleSection } from "@/components/site/iced-out-hero";
 import { Calendar2027Section } from "@/components/site/event-calendar";
+import { icedOutShareImage, socialDefaults } from "@/lib/share";
 import { BRAND } from "@/lib/site";
 import { ICED_OUT } from "@/lib/events/iced-out";
 import { mergeTurkeyBowl } from "@/lib/events/turkey-bowl";
@@ -17,9 +18,11 @@ export const metadata: Metadata = {
     "ICED OUT is an 8-week football performance program from 22 Fitness × 22 NEXT GEN in Monroe, NJ — Jan 9 to Feb 28, 2027. Saturday offense, Sunday defense. Sign up online.",
   alternates: { canonical: "/" },
   openGraph: {
+    ...socialDefaults,
+    url: "/",
     title: `${ICED_OUT.brand} | ${BRAND.name}`,
     description: ICED_OUT.support,
-    images: [{ url: ICED_OUT.programImage.src, width: ICED_OUT.programImage.width, height: ICED_OUT.programImage.height, alt: ICED_OUT.programImage.alt }],
+    images: [icedOutShareImage],
   },
 };
 

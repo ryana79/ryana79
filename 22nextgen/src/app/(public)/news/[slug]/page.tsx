@@ -9,6 +9,7 @@ import { Section, SectionHeader } from "@/components/site/section";
 import { sanitizeRichText, stripHtml } from "@/lib/sanitize";
 import { formatPublishedDate } from "@/lib/format";
 import { ARTICLE_CATEGORIES, BRAND, labelFor } from "@/lib/site";
+import { socialDefaults } from "@/lib/share";
 import { mediaUrl } from "@/lib/media";
 import { jsonLdString } from "@/lib/seo";
 import { siteUrl } from "@/lib/env";
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: a.seo_title || a.title,
     description: desc,
     alternates: { canonical: `/news/${a.slug}` },
-    openGraph: { type: "article", title: a.seo_title || a.title, description: desc, publishedTime: a.published_at ?? undefined, images: image ? [{ url: image }] : undefined },
+    openGraph: { ...socialDefaults, type: "article", title: a.seo_title || a.title, description: desc, publishedTime: a.published_at ?? undefined, images: image ? [{ url: image }] : socialDefaults.images },
     twitter: { card: "summary_large_image", title: a.title, description: desc },
   };
 }

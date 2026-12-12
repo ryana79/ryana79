@@ -14,6 +14,7 @@ import { formatEventDate, formatTimeRange } from "@/lib/format";
 import { embedUrlForEvent } from "@/lib/jotform";
 import { eventJsonLd, jsonLdString } from "@/lib/seo";
 import { sanitizeRichText, stripHtml } from "@/lib/sanitize";
+import { socialDefaults } from "@/lib/share";
 import { mediaUrl } from "@/lib/media";
 import { MediaGallery } from "@/components/site/media-gallery";
 import { TurkeyBowlPage } from "@/components/site/turkey-bowl";
@@ -48,8 +49,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: TURKEY_BOWL_COPY.title,
       description,
       alternates: { canonical: `/events/${TURKEY_BOWL_SLUG}` },
-      openGraph: { title: TURKEY_BOWL_COPY.title, description, type: "website", url: `/events/${TURKEY_BOWL_SLUG}`, images: image ? [{ url: image }] : undefined },
-      twitter: { card: "summary_large_image", title: TURKEY_BOWL_COPY.title, description, images: image ? [image] : undefined },
+      openGraph: { ...socialDefaults, title: TURKEY_BOWL_COPY.title, description, type: "website", url: `/events/${TURKEY_BOWL_SLUG}`, images: image ? [{ url: image }] : socialDefaults.images },
+      twitter: { card: "summary_large_image", title: TURKEY_BOWL_COPY.title, description, images: image ? [image] : socialDefaults.images },
     };
   }
   const data = await getEventBySlug(slug);
@@ -61,8 +62,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: e.seo_title || e.title,
     description,
     alternates: { canonical: `/events/${e.slug}` },
-    openGraph: { title: e.seo_title || e.title, description, type: "website", url: `/events/${e.slug}`, images: image ? [{ url: image }] : undefined },
-    twitter: { card: "summary_large_image", title: e.title, description, images: image ? [image] : undefined },
+    openGraph: { ...socialDefaults, title: e.seo_title || e.title, description, type: "website", url: `/events/${e.slug}`, images: image ? [{ url: image }] : socialDefaults.images },
+    twitter: { card: "summary_large_image", title: e.title, description, images: image ? [image] : socialDefaults.images },
   };
 }
 
