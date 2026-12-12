@@ -7,7 +7,7 @@
   <a href="https://github.com/ryana79/coursework-portfolio"><img src="profile/courses.svg" height="36" alt="Coursework" /></a>
 </p>
 
-I build tools that help teams deploy and run applications on Azure. At **Davidson Kempner** in New York, my recent work includes a CLI for Kubernetes onboarding and reusable Terraform modules for Azure SQL.
+I’m a DevOps engineer in New York. My projects explore how to trace cloud costs, automate deployments and make infrastructure easier to manage.
 
 <sub>Contract DevOps / Platform Engineer · Microsoft Certified Azure Administrator Associate · Matawan, NJ</sub>
 
