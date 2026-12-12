@@ -7,9 +7,11 @@
   <a href="https://github.com/ryana79/coursework-portfolio"><img src="profile/courses.svg" height="36" alt="Coursework" /></a>
 </p>
 
-I’m a DevOps engineer in New York. My projects explore how to trace cloud costs, automate deployments and make infrastructure easier to manage.
+I’m a DevOps engineer at **Davidson Kempner** in New York.
 
-<sub>Contract DevOps / Platform Engineer · Microsoft Certified Azure Administrator Associate · Matawan, NJ</sub>
+I’m interested in how AI can serve the public good and how software can give people more time for the work and relationships that make life meaningful. What draws me to platform engineering is figuring out how to deliver those tools reliably and keep them running as they scale.
+
+<sub>DevOps Engineer (Contract) · Microsoft Certified Azure Administrator Associate · Matawan, NJ</sub>
 
 <p align="center">
   <img src="https://skillicons.dev/icons?i=azure,terraform,kubernetes,docker,githubactions,python,fastapi,postgres,ts,react,nextjs,swift&amp;theme=dark&amp;perline=12" width="620" alt="Azure, Terraform, Kubernetes, Docker, GitHub Actions, Python, FastAPI, PostgreSQL, TypeScript, React, Next.js and Swift" />
