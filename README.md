@@ -1,30 +1,62 @@
-[![Ryan Amir · DevOps and Platform Engineer · Azure · New York](cover.svg)](https://ryanamir.online/)
+[![Ryan Amir · DevOps and Platform Engineer · Azure · New York](profile/skyline.svg)](https://ryanamir.online/)
 
-[Portfolio](https://ryanamir.online/)  ·  [LinkedIn](https://www.linkedin.com/in/ryan-amir-335143299/)  ·  [Email](mailto:ryanmohammadamir@gmail.com)  ·  [Rutgers coursework](https://github.com/ryana79/coursework-portfolio)
+<p align="center">
+  <a href="https://ryanamir.online/"><img src="profile/portfolio.svg" height="36" alt="Portfolio" /></a>&nbsp;
+  <a href="https://www.linkedin.com/in/ryan-amir-335143299/"><img src="profile/linkedin.svg" height="36" alt="LinkedIn" /></a>&nbsp;
+  <a href="mailto:ryanmohammadamir@gmail.com"><img src="profile/email.svg" height="36" alt="Email" /></a>&nbsp;
+  <a href="https://github.com/ryana79/coursework-portfolio"><img src="profile/courses.svg" height="36" alt="Coursework" /></a>
+</p>
 
-I build Azure infrastructure and tools for the people who run it. At **Davidson Kempner**, I work as a contract DevOps / Platform Engineer in New York. My recent work includes a CLI for onboarding teams to Kubernetes and reusable Terraform modules for Azure SQL.
+I build tools that help teams deploy and run applications on Azure. At **Davidson Kempner** in New York, my recent work includes a CLI for Kubernetes onboarding and reusable Terraform modules for Azure SQL.
 
-Based in Matawan, NJ · Microsoft Certified Azure Administrator Associate · Rutgers University, B.S. Computer Science, December 2026
+<sub>Contract DevOps / Platform Engineer · Microsoft Certified Azure Administrator Associate · Matawan, NJ</sub>
 
-## Selected work
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=azure,terraform,kubernetes,docker,githubactions,python,fastapi,postgres,ts,react,nextjs,swift&amp;theme=dark&amp;perline=12" width="620" alt="Azure, Terraform, Kubernetes, Docker, GitHub Actions, Python, FastAPI, PostgreSQL, TypeScript, React, Next.js and Swift" />
+</p>
 
-| Project | What it does | Explore |
-| --- | --- | --- |
-| **[CloudPulse](https://github.com/ryana79/cloudpulse-azure-optimizer)** | Connects Azure spending anomalies to the resources behind them. Uses FastAPI, Next.js and Microsoft Entra ID. | [Architecture lab](https://ryanamir.online/lab/cloudpulse/) · [Live app](https://cloudpulse-ai.com/) |
-| **[Platform Control Room](https://github.com/ryana79/platform-control-room)** | Turns workload requests into Terraform, Helm and Argo CD files and checks them against policy. | [Demo](https://platformcontrolroom.com/) |
-| **[CardWise](https://ryanamir.online/projects/cardwise/)** | Ranks cards by estimated rewards for a purchase. Try it with the sample wallet before signing up. | [Demo](https://cardwise-alpha.vercel.app/) · [Case study](https://ryanamir.online/projects/cardwise/) |
+## Featured projects
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://ryanamir.online/lab/cloudpulse/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/cloudpulse.webp" width="100%" alt="Explore the CloudPulse architecture lab" /></a>
+      <h3><a href="https://github.com/ryana79/cloudpulse-azure-optimizer">CloudPulse</a></h3>
+      <p>Trace unusual Azure spending to the resources behind it. Explore a sample deployment in the interactive lab.</p>
+      <sub>FastAPI · Next.js · Entra ID</sub>
+      <p><a href="https://ryanamir.online/lab/cloudpulse/"><b>Architecture lab ↗</b></a> · <a href="https://cloudpulse-ai.com/">Live app</a> · <a href="https://github.com/ryana79/cloudpulse-azure-optimizer">Code</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://platformcontrolroom.com/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/platform.webp" width="100%" alt="Open the Platform Control Room dashboard" /></a>
+      <h3><a href="https://github.com/ryana79/platform-control-room">Platform Control Room</a></h3>
+      <p>Turn a workload request into deployment files and check them against policy before a release.</p>
+      <sub>Terraform · Helm · Argo CD</sub>
+      <p><a href="https://platformcontrolroom.com/"><b>Live demo ↗</b></a> · <a href="https://github.com/ryana79/platform-control-room">Code</a></p>
+    </td>
+  </tr>
+</table>
+
+**[CardWise](https://ryanamir.online/projects/cardwise/)** · See which card in your wallet earns the most on a purchase. [Try the demo wallet ↗](https://cardwise-alpha.vercel.app/)
 
 [Incident Postmortem Manager](https://github.com/ryana79/incident-postmortem-manager) · [Serverless User Manager](https://github.com/ryana79/azure-serverless-user-management) · [NotchPro for macOS](https://github.com/ryana79/notch-app)
 
 ## Rutgers computer science
 
-**[Introduction to Artificial Intelligence](https://github.com/ryana79/coursework-portfolio/tree/main/intro-to-ai)** · Python, NumPy<br/>
-How far should a robot walk before taking another sensor reading? Over 144 matched searches, our cost-aware policy averaged 198 moves versus 871 for the baseline, using about three times as many readings.
+<sub>B.S. Computer Science · Rutgers University–New Brunswick · December 2026</sub>
 
-**[Operating Systems Design](https://github.com/ryana79/coursework-portfolio/tree/main/operating-systems-design)** · C, Linux, FUSE<br/>
-We built a user-level scheduler, a virtual memory manager and a file system. The [file system tests](https://github.com/ryana79/coursework-portfolio/blob/main/operating-systems-design/rufs/selftest.c) exercise the operations directly, including what survives a remount.
+**[CS 440 · Introduction to Artificial Intelligence](https://github.com/ryana79/coursework-portfolio/tree/main/intro-to-ai)**<br/>
+When should a robot stop walking and take another sensor reading? Across 144 paired searches, the cost-aware policy averaged **198 moves** versus **871** for the baseline, using about three times as many readings.
 
-Both courses were collaborations with Gian Cases. [Browse all eight courses →](https://github.com/ryana79/coursework-portfolio)
+**[CS 416 · Operating Systems Design](https://github.com/ryana79/coursework-portfolio/tree/main/operating-systems-design)**<br/>
+A user-level scheduler, virtual memory manager and file system written in C. The [81 file system checks](https://github.com/ryana79/coursework-portfolio/blob/main/operating-systems-design/rufs/selftest.c) cover everything from creating a directory to reading files after a remount.
+
+[Browse all eight courses →](https://github.com/ryana79/coursework-portfolio)
+
+## GitHub activity
+
+<p align="center">
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=ryana79&amp;theme=tokyonight" width="100%" alt="GitHub contributions over the last year" />
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ryana79/ryana79/output/github-contribution-grid-snake-dark.svg" />
