@@ -27,10 +27,10 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-10 flex flex-col gap-4 sm:mb-12 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("rise-in mb-10 flex flex-col gap-4 sm:mb-12 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="max-w-2xl">
-        {eyebrow ? <p className="eyebrow mb-3">{eyebrow}</p> : null}
-        <h2 className="display-xl text-4xl sm:text-5xl lg:text-6xl">{title}</h2>
+        {eyebrow ? <p className="kicker mb-3">{eyebrow}</p> : null}
+        <h2 className="display-xl italic text-4xl sm:text-5xl lg:text-6xl">{title}</h2>
         {description ? <p className="mt-4 text-base text-white/60 sm:text-lg">{description}</p> : null}
       </div>
       {href ? (
@@ -72,9 +72,9 @@ export function PageHero({ eyebrow, title, description, children }: { eyebrow?: 
   return (
     <header className="hero-glow relative overflow-hidden border-b border-white/[0.06] pt-32 pb-14 sm:pt-40 sm:pb-20">
       <div className="yard-lines absolute inset-0" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        {eyebrow ? <p className="eyebrow mb-4">{eyebrow}</p> : null}
-        <h1 className="display-xl max-w-4xl text-5xl sm:text-7xl lg:text-8xl">{title}</h1>
+      <div className="page-intro relative mx-auto max-w-7xl px-5 sm:px-8">
+        {eyebrow ? <p className="kicker mb-4">{eyebrow}</p> : null}
+        <h1 className="display-xl italic max-w-4xl text-5xl sm:text-7xl lg:text-8xl">{title}</h1>
         {description ? <p className="mt-5 max-w-2xl text-lg text-white/65">{description}</p> : null}
         {children ? <div className="mt-8">{children}</div> : null}
       </div>

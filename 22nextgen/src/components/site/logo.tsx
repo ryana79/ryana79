@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 
 export function Wordmark({ className, asLink = true }: { className?: string; asLink?: boolean }) {
   const inner = (
-    <span className={cn("font-display text-[1.7rem] font-extrabold uppercase leading-none tracking-[0.04em] text-white", className)}>
-      <span className="text-brand">22</span> NEXT GEN
+    <span className={cn("inline-flex -skew-x-12 items-center gap-2 font-display text-[1.65rem] font-extrabold uppercase leading-none tracking-tight text-white", className)}>
+      <span className="text-[1.55em] leading-none tracking-[-0.07em] text-[#429cff]">22</span> NEXT GEN
     </span>
   );
   if (!asLink) return inner;

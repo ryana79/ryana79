@@ -1,11 +1,16 @@
 /** Homepage campaign for the ICED OUT 8-week football program (marketing flyers only). */
 export const ICED_OUT_SIGNUP_URL = "https://form.jotform.com/263376355201050";
 
+const dates = "Jan 9 – Feb 28, 2027";
+const location = "Monroe, NJ";
+
 export const ICED_OUT = {
   brand: "ICED OUT",
   presentedBy: "22 Fitness × 22 NEXT GEN",
   programLabel: "8-Week Football Program",
-  support: "Jan 9 – Feb 28, 2027 · Monroe, NJ · Saturday Offense · Sunday Defense",
+  dates,
+  location,
+  support: `${dates} · ${location} · Saturday Offense · Sunday Defense`,
   ctaLabel: "Sign Up",
   signupUrl: ICED_OUT_SIGNUP_URL,
   programImage: {

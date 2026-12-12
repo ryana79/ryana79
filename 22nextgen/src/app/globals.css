@@ -12,7 +12,7 @@
   --font-display: var(--font-barlow-condensed);
   --color-brand: #147dff;
   --color-surface: #111827;
-  --color-surface-2: #151515;
+  --color-surface-2: #09111e;
   --color-ink: #080808;
   --font-heading: var(--font-barlow-condensed);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -121,11 +121,21 @@
   .display-xl {
     @apply font-display font-extrabold uppercase leading-[0.88] tracking-tight;
   }
+  .kicker {
+    @apply flex items-center gap-3 text-sm font-bold uppercase tracking-[0.16em] text-sky-200;
+  }
+  .kicker::before {
+    content: "";
+    width: 1.7rem;
+    height: .9em;
+    transform: skewX(-22deg);
+    background: repeating-linear-gradient(90deg, #259dff 0 19%, transparent 19% 37%);
+  }
   .card-surface {
-    @apply rounded-xl border border-white/[0.08] bg-[#151515] transition duration-300;
+    @apply rounded-xl border border-white/[0.08] bg-[#101925] transition duration-300;
   }
   .card-hover {
-    @apply hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-[0_18px_50px_-24px_rgba(20,125,255,0.55)];
+    @apply motion-safe:hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-[0_18px_50px_-24px_rgba(20,125,255,0.55)];
   }
   .field {
     @apply h-10 w-full min-w-0 rounded-md border border-white/15 bg-white/[0.04] px-3 text-sm text-white outline-none transition placeholder:text-white/35 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50;
@@ -160,24 +170,6 @@
     radial-gradient(45% 45% at 8% 100%, rgba(20, 125, 255, 0.22), transparent 70%),
     linear-gradient(180deg, #0a0f1a 0%, #080808 78%);
 }
-.iced-hero {
-  background:
-    radial-gradient(55% 50% at 82% 18%, rgba(125, 211, 252, 0.18), transparent 60%),
-    radial-gradient(40% 45% at 12% 88%, rgba(14, 116, 144, 0.28), transparent 70%),
-    linear-gradient(180deg, #04101f 0%, #080808 85%);
-}
-.iced-panel {
-  background:
-    radial-gradient(50% 60% at 90% 20%, rgba(125, 211, 252, 0.12), transparent 55%),
-    linear-gradient(180deg, #07111d 0%, #080808 100%);
-}
-.iced-cta {
-  background: #0b3a6e;
-  box-shadow: 0 12px 36px -14px rgba(56, 189, 248, 0.85);
-}
-.iced-cta:hover {
-  background: #0f4c8a;
-}
 .yard-lines {
   background-image: repeating-linear-gradient(
     105deg,
@@ -197,4 +189,19 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-intro { animation: page-enter .52s cubic-bezier(.22, 1, .36, 1); }
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 85px) {
+    .rise-in {
+      animation: page-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85px;
+    }
+  }
+}
+@keyframes page-enter {
+  from { opacity: .25; translate: 0 15px; }
+  to { opacity: 1; translate: 0 0; }
 }

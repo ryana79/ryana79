@@ -2,9 +2,9 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-display font-bold uppercase tracking-[0.12em] transition duration-200 focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-50 active:translate-y-px";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-display font-bold uppercase tracking-[0.12em] transition duration-200 focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-50 motion-safe:active:translate-y-px";
 const variants = {
-  primary: "bg-brand text-white hover:bg-[#3a91ff] shadow-[0_10px_30px_-12px_rgba(20,125,255,0.9)]",
+  primary: "bg-[#0866ec] text-white hover:bg-[#0558ca] shadow-[0_10px_30px_-12px_rgba(20,125,255,0.9)]",
   outline: "border border-white/25 bg-transparent text-white hover:border-white hover:bg-white/5",
   ghost: "text-white/80 hover:bg-white/5 hover:text-white",
   dark: "bg-white/[0.06] text-white hover:bg-white/10 border border-white/10",

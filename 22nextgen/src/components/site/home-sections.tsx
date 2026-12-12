@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Calendar, CalendarX2, Check, Clock, MapPin, Medal, Newspaper, Sparkles, Target, Timer, Trophy, UserRoundCheck, Users } from "lucide-react";
+import { ArrowRight, Calendar, CalendarX2, Check, Clock, MapPin, Medal, Sparkles, Target, Timer, Trophy, UserRoundCheck, Users } from "lucide-react";
 import { ButtonLink } from "./btn";
 import { Section, SectionHeader, EmptyState } from "./section";
-import { HeroItem, HeroStagger, Reveal } from "./reveal";
+import { HeroItem, HeroStagger } from "./reveal";
 import { MediaImage } from "./media";
 import { AthleteCard, ArticleCard, Badge, EventCard, SponsorLogo } from "./cards";
 import { dateParts, formatCents, formatEventDate, formatMeasurement, formatTimeRange } from "@/lib/format";
@@ -74,7 +74,7 @@ const EVENT_PITCHES = [
   },
 ] as const;
 
-export function EventPromoSection({ cfg, featured, spotlight, afterFeature }: { cfg: HomepageSettings["event_promo"]; featured: EventRow | null; spotlight?: ReactNode; afterFeature?: ReactNode }) {
+export function EventPromoSection({ cfg, featured, spotlight }: { cfg: HomepageSettings["event_promo"]; featured: EventRow | null; spotlight?: ReactNode }) {
   const dp = featured ? dateParts(featured.event_date) : null;
   const open = featured ? canRegister(featured) : false;
   const closed = featured?.registration_status === "closed";
@@ -138,7 +138,6 @@ export function EventPromoSection({ cfg, featured, spotlight, afterFeature }: { 
           </div>
         </div>
       )}
-      {afterFeature}
       <ul className="grid gap-4 md:grid-cols-3">
         {EVENT_PITCHES.map((pitch) => (
           <li key={pitch.title}>
@@ -146,7 +145,7 @@ export function EventPromoSection({ cfg, featured, spotlight, afterFeature }: { 
               <pitch.icon className="size-5 text-brand" aria-hidden />
               <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide">{pitch.title}</h3>
               <p className="text-sm text-white/65">{pitch.body}</p>
-              <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-semibold text-brand">See dates <ArrowRight className="size-4" /></span>
+              <span className="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-semibold text-sky-300">See dates <ArrowRight className="size-4" /></span>
             </Link>
           </li>
         ))}
@@ -156,13 +155,15 @@ export function EventPromoSection({ cfg, featured, spotlight, afterFeature }: { 
 }
 
 export function UpcomingEventsSection({ cfg, events }: { cfg: HomepageSettings["events"]; events: EventRow[] }) {
+  const allClosed = events.length > 0 && events.every((event) => event.registration_status === "closed");
+  const title = allClosed && cfg.title === "Upcoming Events" ? "Event spotlight" : cfg.title;
   return (
     <Section id="events">
-      <SectionHeader eyebrow="Compete" title={cfg.title} description={cfg.description} href="/events" hrefLabel="All events" />
+      <SectionHeader eyebrow="Compete" title={title} description={cfg.description} href="/events" hrefLabel="All events" />
       {events.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((e, i) => (
-            <Reveal key={e.id} delay={i * 0.06}><EventCard event={e} /></Reveal>
+        <div className={events.length === 1 ? "rise-in" : "grid gap-5 sm:grid-cols-2 lg:grid-cols-3"}>
+          {events.map((e) => (
+            <EventCard key={e.id} event={e} wide={events.length === 1} />
           ))}
         </div>
       ) : (
@@ -183,8 +184,8 @@ export function FeaturedAthletesSection({ cfg, athletes, metrics }: { cfg: Homep
       <SectionHeader eyebrow="Get Discovered" title={cfg.title} description={cfg.description} href="/athletes" hrefLabel="Athlete directory" />
       {athletes.length ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {athletes.map((a, i) => (
-            <Reveal key={a.id} delay={i * 0.06}><AthleteCard athlete={a} metrics={metrics.get(a.id)} /></Reveal>
+          {athletes.map((a) => (
+            <div key={a.id} className="rise-in"><AthleteCard athlete={a} metrics={metrics.get(a.id)} /></div>
           ))}
         </div>
       ) : (
@@ -202,38 +203,33 @@ export function FeaturedAthletesSection({ cfg, athletes, metrics }: { cfg: Homep
 type Board = Awaited<ReturnType<typeof getLeaderboard>>;
 
 export function LeaderboardsSection({ cfg, boards }: { cfg: HomepageSettings["leaderboards"]; boards: Board[] }) {
-  const withData = boards.filter((b) => b.test);
-  const any = withData.some((b) => b.entries.length > 0);
+  const withData = boards.filter((b) => b.test && b.entries.length);
   return (
     <Section>
       <SectionHeader eyebrow="Develop" title={cfg.title} description={cfg.description} href="/combine-results" hrefLabel="Full leaderboards" />
-      {any ? (
+      {withData.length ? (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {withData.map((b) => (
-            <div key={b.test!.id} className="card-surface min-w-0 p-5">
-              <div className="mb-4 flex items-center justify-between">
+            <div key={b.test!.id} className="card-surface rise-in min-w-0 p-5">
+              <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
                 <h3 className="font-display text-2xl font-extrabold uppercase tracking-wide">{b.test!.name}</h3>
                 <Trophy className="size-5 text-brand" />
               </div>
-              {b.entries.length ? (
-                <ol className="space-y-1">
-                  {b.entries.slice(0, 5).map((e) => (
-                    <li key={e.resultId}>
-                      <Link href={`/athletes/${e.athleteSlug}`} className="flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-white/[0.05]">
-                        <span className="w-6 text-center font-display text-xl font-bold text-brand">{e.rank}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{e.athleteName}</span>
-                          <span className="block truncate text-xs text-white/45">{[e.position, e.gradYear ? `Class of ${e.gradYear}` : null, e.eventTitle].filter(Boolean).join(" · ")}</span>
-                        </span>
-                        <span className="font-display text-xl font-bold">{formatMeasurement(e.value, b.test!.unit, b.test!.decimals)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className="py-6 text-center text-sm text-white/45">No verified results yet.</p>
-              )}
-              <p className="mt-3 text-[11px] uppercase tracking-wider text-white/35">{b.test!.direction === "lower_is_better" ? "Lower is better" : "Higher is better"} · verified only</p>
+              <ol className="space-y-1">
+                {b.entries.slice(0, 5).map((e) => (
+                  <li key={e.resultId}>
+                    <Link href={`/athletes/${e.athleteSlug}`} className="flex items-center gap-3 rounded-lg px-2 py-2 transition hover:bg-white/[0.05]">
+                      <span className="w-6 text-center font-display text-xl font-bold text-sky-300">{e.rank}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{e.athleteName}</span>
+                        <span className="block truncate text-xs text-white/45">{[e.position, e.gradYear ? `Class of ${e.gradYear}` : null, e.eventTitle].filter(Boolean).join(" · ")}</span>
+                      </span>
+                      <span className="font-display text-xl font-bold">{formatMeasurement(e.value, b.test!.unit, b.test!.decimals)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-3 text-[11px] uppercase tracking-wider text-white/60">{b.test!.direction === "lower_is_better" ? "Lower is better" : "Higher is better"} · verified only</p>
             </div>
           ))}
         </div>
@@ -250,18 +246,15 @@ export function LeaderboardsSection({ cfg, boards }: { cfg: HomepageSettings["le
 }
 
 export function NewsSection({ cfg, articles }: { cfg: HomepageSettings["news"]; articles: ArticleRow[] }) {
+  if (!articles.length) return null;
   return (
     <Section tone="surface2">
       <SectionHeader eyebrow="The Latest" title={cfg.title} description={cfg.description} href="/news" hrefLabel="All stories" />
-      {articles.length ? (
-        <div className="grid gap-5 lg:grid-cols-3">
-          {articles.map((a, i) => (
-            <Reveal key={a.id} delay={i * 0.06}><ArticleCard article={a} /></Reveal>
-          ))}
-        </div>
-      ) : (
-        <EmptyState icon={<Newspaper className="size-6" />} title="Stories are coming" description="Athlete spotlights, combine recaps, announcements and development content will be published here." />
-      )}
+      <div className="grid gap-5 lg:grid-cols-3">
+        {articles.map((a) => (
+          <div key={a.id} className="rise-in"><ArticleCard article={a} /></div>
+        ))}
+      </div>
     </Section>
   );
 }
@@ -300,7 +293,7 @@ export function MembershipPromo({ cfg, membership }: { cfg: HomepageSettings["me
 export function SponsorsSection({ cfg, sponsors }: { cfg: HomepageSettings["sponsors"]; sponsors: SponsorRow[] }) {
   return (
     <Section tone="surface">
-      <SectionHeader eyebrow="Partners" title={cfg.title} description={cfg.description} href="/partners" hrefLabel="Become a partner" />
+      <SectionHeader eyebrow="Our network" title={cfg.title} description={cfg.description} href="/partners" hrefLabel="Become a partner" />
       {sponsors.length ? (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {sponsors.slice(0, 10).map((s) => (

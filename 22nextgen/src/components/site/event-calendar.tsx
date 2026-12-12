@@ -1,67 +1,46 @@
 import Link from "next/link";
-import { Calendar } from "lucide-react";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
 import { CALENDAR_2027, FEATURED_2027, type CalendarEvent } from "@/lib/events/calendar-2027";
-import { Section, SectionHeader } from "./section";
+import { Section } from "./section";
 import { Badge } from "./cards";
 import { EventUpdatesButton } from "./event-updates";
 
-function DateMark({ label }: { label: string }) {
+export function Calendar2027Section() {
   return (
-    <div className="flex h-full min-h-36 items-end bg-[#0c121c] p-5 sm:min-h-48 sm:p-6">
-      <p className="font-display text-3xl font-extrabold uppercase leading-none text-white sm:text-4xl">{label}</p>
+    <div id="calendar-2027" className="mb-12 scroll-mt-24">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/40 pb-4">
+        <h3 className="flex items-center gap-3 font-display text-2xl font-bold uppercase tracking-wide">
+          <CalendarDays aria-hidden className="size-5 text-sky-300" /> 2027 Event Calendar
+        </h3>
+        <p className="text-sm text-white/65">Get an email when registration opens.</p>
+      </div>
+      <ul className="divide-y divide-white/15 border-b border-white/15">
+        {CALENDAR_2027.map((event) => (
+          <li key={event.slug} className="grid items-center gap-3 py-6 sm:grid-cols-[1fr_auto] sm:gap-5 lg:grid-cols-[17rem_1fr_auto]">
+            <p className="font-display text-lg font-semibold uppercase tracking-wide text-sky-300">
+              {event.dateLabel}
+              {event.slug === FEATURED_2027.slug ? <span className="ml-3 inline-block text-xs tracking-widest text-white">Next event</span> : null}
+            </p>
+            <div className="sm:row-start-2 lg:row-start-auto">
+              <h4 className="font-display text-2xl font-bold uppercase leading-tight sm:text-3xl">
+                <Link href={`/events/${event.slug}`} className="group transition-colors hover:text-sky-300">
+                  {event.title} <ArrowUpRight aria-hidden className="mb-1 inline size-5 text-sky-300 transition-transform motion-safe:group-hover:translate-x-1" />
+                </Link>
+              </h4>
+              <p className="mt-1 text-sm leading-relaxed text-white/65">{event.teaser}</p>
+            </div>
+            <EventUpdatesButton slug={event.slug} className="border border-sky-200/40 bg-transparent shadow-none hover:bg-blue-700 sm:col-start-2 sm:row-span-2 sm:row-start-1 lg:col-start-auto lg:row-span-1 lg:row-start-auto" />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-export function CalendarSpotlight({ event = FEATURED_2027 }: { event?: CalendarEvent }) {
-  return (
-    <article className="card-surface relative mb-5 grid overflow-hidden lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      <DateMark label={event.dateLabel} />
-      <div className="flex min-w-0 flex-col justify-center gap-4 p-4 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge>Next event</Badge>
-          <Badge tone="warn">Registration coming soon</Badge>
-        </div>
-        <h3 className="font-display text-[2.1rem] font-extrabold uppercase leading-[0.92] tracking-wide text-balance sm:text-5xl">
-          <Link href={`/events/${event.slug}`} className="hover:text-brand">{event.title}</Link>
-        </h3>
-        <p className="flex items-start gap-2 text-sm text-white/70"><Calendar className="mt-0.5 size-4 shrink-0 text-brand" />{event.dateLabel}</p>
-        <p className="max-w-xl text-base text-white/75">{event.teaser}</p>
-        <EventUpdatesButton slug={event.slug} className="w-full sm:w-auto" />
-      </div>
-    </article>
-  );
-}
-
-export function Calendar2027Section({ embedded = false }: { embedded?: boolean } = {}) {
-  const body = (
-    <>
-      <SectionHeader eyebrow="2027" title="2027 Event Calendar" description="Names and dates for the year ahead. Registration is not open yet." />
-      <ul className="grid gap-4 md:grid-cols-2">
-        {CALENDAR_2027.map((event) => (
-          <li key={event.slug} className="card-surface flex h-full flex-col gap-3 p-5">
-            <p className="text-sm font-medium text-brand">{event.dateLabel}</p>
-            <h3 className="font-display text-3xl font-extrabold uppercase leading-none">
-              <Link href={`/events/${event.slug}`} className="hover:text-brand">{event.title}</Link>
-            </h3>
-            <p className="text-sm leading-relaxed text-white/70">{event.teaser}</p>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-200">Registration coming soon</p>
-            <div className="mt-auto pt-2">
-              <EventUpdatesButton slug={event.slug} size="sm" className="w-full sm:w-auto" />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-  if (embedded) return <div id="calendar-2027" className="mb-12 mt-2">{body}</div>;
-  return <Section id="calendar-2027">{body}</Section>;
-}
-
 export function CalendarEventCard({ event }: { event: CalendarEvent }) {
   return (
-    <article className="card-surface flex h-full flex-col gap-3 p-5">
-      <p className="text-sm font-medium text-brand">{event.dateLabel}</p>
+    <article className="card-surface flex h-full flex-col gap-3 border-t-2 border-t-sky-400/80 p-5 sm:p-6">
+      <p className="flex items-center gap-2 text-sm font-medium text-sky-300"><CalendarDays aria-hidden className="size-4 shrink-0" />{event.dateLabel}</p>
       <h3 className="font-display text-[1.65rem] font-extrabold uppercase leading-[0.95]">
         <Link href={`/events/${event.slug}`} className="hover:text-brand">{event.title}</Link>
       </h3>

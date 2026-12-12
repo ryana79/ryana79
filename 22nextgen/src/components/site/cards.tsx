@@ -20,20 +20,20 @@ export function Badge({ children, tone = "brand", className }: { children: React
   return <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 font-display text-xs font-semibold uppercase tracking-[0.14em]", tones[tone], className)}>{children}</span>;
 }
 
-export function EventCard({ event }: { event: EventRow }) {
+export function EventCard({ event, wide = false }: { event: EventRow; wide?: boolean }) {
   const dp = dateParts(event.event_date);
   const open = canRegister(event);
   const closed = event.registration_status === "closed";
   const directions = directionsFor(event);
   const poster = event.slug === TURKEY_BOWL_SLUG && !event.card_image_path && !event.hero_image_path;
   return (
-    <article className="card-surface card-hover group relative flex flex-col overflow-hidden">
+    <article className={cn("card-surface card-hover group relative flex flex-col overflow-hidden", wide && "md:grid md:grid-cols-2")}>
       <Link href={`/events/${event.slug}`} className="absolute inset-0 z-10" aria-label={`${event.title} details`} />
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <div className={cn("relative aspect-[16/10] overflow-hidden", poster && "min-h-64", wide && "md:aspect-auto md:min-h-80")}>
         {poster ? (
           <TurkeyBowlArt compact className="absolute inset-0 pb-9" />
         ) : (
-          <MediaImage path={event.card_image_path ?? event.hero_image_path} alt="" className="transition duration-700 group-hover:scale-105" placeholderLabel={`${event.title} artwork`} />
+          <MediaImage path={event.card_image_path ?? event.hero_image_path} alt="" className="transition duration-700 motion-safe:group-hover:scale-105" placeholderLabel={`${event.title} artwork`} />
         )}
         {poster ? null : <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#151515] via-transparent to-black/10" aria-hidden />}
         {!poster && dp ? (
@@ -87,7 +87,7 @@ export function AthleteCard({ athlete, metrics = [] }: { athlete: AthleteRow; me
     <article className="card-surface card-hover group relative flex flex-col overflow-hidden">
       <Link href={`/athletes/${athlete.slug}`} className="absolute inset-0 z-10" aria-label={`View ${name}'s profile`} />
       <div className="relative aspect-[4/5] overflow-hidden">
-        <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, 50vw" className="transition duration-700 group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
+        <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, 50vw" className="transition duration-700 motion-safe:group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-[#151515]/20 to-transparent" aria-hidden />
         <div className="absolute bottom-0 left-0 right-0 p-4">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -120,7 +120,7 @@ export function ArticleCard({ article, featured }: { article: Pick<ArticleRow, "
     <article className={cn("card-surface card-hover group relative flex overflow-hidden", featured ? "flex-col lg:flex-row" : "flex-col")}>
       <Link href={`/news/${article.slug}`} className="absolute inset-0 z-10" aria-label={article.title} />
       <div className={cn("relative overflow-hidden", featured ? "aspect-[16/10] lg:aspect-auto lg:w-3/5" : "aspect-[16/10]")}>
-        <MediaImage path={article.cover_image_path} alt="" sizes="(min-width: 1024px) 40vw, 100vw" className="transition duration-700 group-hover:scale-105" />
+        <MediaImage path={article.cover_image_path} alt="" sizes="(min-width: 1024px) 40vw, 100vw" className="transition duration-700 motion-safe:group-hover:scale-105" />
       </div>
       <div className={cn("flex flex-1 flex-col gap-3 p-5", featured && "lg:justify-center lg:p-8")}>
         <div className="flex items-center gap-3 text-xs text-white/50">

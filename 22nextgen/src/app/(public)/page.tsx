@@ -3,7 +3,7 @@ import { getPublicSettings } from "@/lib/data/settings";
 import { getFeaturedAthletes, getLatestArticles, getLeaderboard, getSponsors, getTestTypes, getUpcomingEvents } from "@/lib/data/public";
 import { EventPromoSection, FeaturedAthletesSection, LeaderboardsSection, MembershipPromo, NewsSection, SponsorsSection, UpcomingEventsSection } from "@/components/site/home-sections";
 import { IcedOutHero, IcedOutScheduleSection } from "@/components/site/iced-out-hero";
-import { Calendar2027Section, CalendarSpotlight } from "@/components/site/event-calendar";
+import { Calendar2027Section } from "@/components/site/event-calendar";
 import { BRAND } from "@/lib/site";
 import { ICED_OUT } from "@/lib/events/iced-out";
 import { mergeTurkeyBowl } from "@/lib/events/turkey-bowl";
@@ -40,7 +40,7 @@ export default async function HomePage() {
     <>
       <IcedOutHero />
       <IcedOutScheduleSection />
-      {cfg.event_promo.enabled ? <EventPromoSection cfg={cfg.event_promo} featured={listedEvents[0] ?? null} spotlight={<CalendarSpotlight />} afterFeature={<Calendar2027Section embedded />} /> : null}
+      {cfg.event_promo.enabled ? <EventPromoSection cfg={cfg.event_promo} featured={listedEvents[0] ?? null} spotlight={<Calendar2027Section />} /> : null}
       {cfg.events.enabled ? <UpcomingEventsSection cfg={cfg.events} events={listedEvents} /> : null}
       {cfg.athletes.enabled ? <FeaturedAthletesSection cfg={cfg.athletes} athletes={featured.athletes} metrics={featured.metrics} /> : null}
       {cfg.leaderboards.enabled ? <LeaderboardsSection cfg={cfg.leaderboards} boards={boards} /> : null}
