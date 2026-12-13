@@ -91,9 +91,9 @@ export function AthleteCard({ athlete, metrics = [] }: { athlete: AthleteRow; me
   return (
     <article className="card-surface card-hover group relative flex flex-col overflow-hidden">
       <Link href={`/athletes/${athlete.slug}`} className="absolute inset-0 z-10" aria-label={`View ${name}'s profile`} />
-      <div className="relative flex min-h-56 items-end overflow-hidden sm:min-h-80">
+      <div className="relative flex min-h-56 items-end overflow-hidden max-sm:aspect-[4/5] sm:min-h-80">
         <div className="absolute inset-0">
-          <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="transition duration-700 motion-safe:group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
+          <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="max-sm:object-top transition duration-700 motion-safe:group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-[#151515]/50 to-transparent" aria-hidden />
         <div className="relative min-w-0 p-4 [overflow-wrap:anywhere]">
