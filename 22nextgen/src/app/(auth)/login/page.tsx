@@ -1,3 +1,4 @@
+import { ICED_OUT } from "@/lib/events/iced-out";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/forms/auth-forms";
@@ -25,6 +26,10 @@ export default async function LoginPage({
         resetSuccess={reset === "success"}
         authError={error}
       />
+      <p className="mt-5 border-t border-white/15 pt-4 text-sm text-white/80">
+        Here for football training? No site account is required.{" "}
+        <a href={ICED_OUT.signupUrl} className="inline-flex min-h-11 items-center font-semibold text-sky-300 underline">Register for ICED OUT ↗</a>
+      </p>
     </>
   );
 }

@@ -64,7 +64,14 @@ export function InquiryForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
       <input type="hidden" {...register("kind")} />
-      <input type="hidden" {...register("interest")} />
+      {kind === "contact" && !interest ? (
+        <Field label="What is your question about?" htmlFor="contact-topic">
+          <select id="contact-topic" className="field" {...register("interest")}>
+            <option value="">Choose a topic (optional)</option>
+            {["Programs and registration", "Schedules and locations", "Results and athlete profiles", "Partnerships", "Other"].map(topic => <option key={topic}>{topic}</option>)}
+          </select>
+        </Field>
+      ) : <input type="hidden" {...register("interest")} />}
       <div className="hidden" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" {...register("website")} /></label></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" htmlFor={`${kind}-name`} error={errors.name?.message} required><input id={`${kind}-name`} autoComplete="name" className="field" {...register("name")} /></Field>
@@ -76,7 +83,7 @@ export function InquiryForm({
           <Field label="Phone (optional)" htmlFor="partnership-phone" error={errors.phone?.message}><input id="partnership-phone" type="tel" autoComplete="tel" className="field" {...register("phone")} /></Field>
         </div>
       ) : null}
-      <Field label={copy.messageLabel} htmlFor={`${kind}-message`} error={errors.message?.message}><textarea id={`${kind}-message`} rows={5} className="field" {...register("message")} /></Field>
+      <Field label={copy.messageLabel} htmlFor={`${kind}-message`} error={errors.message?.message}><textarea id={`${kind}-message`} rows={kind === "contact" ? 3 : 5} className="field" {...register("message")} /></Field>
       <p className="text-xs text-white/45">Please do not include children&apos;s personal information in this form. We use your details only to respond to you.</p>
       <Btn type="submit" disabled={pending} size="md" className="w-full sm:w-auto">{pending ? <Loader2 className="size-4 animate-spin" /> : null}{copy.cta}</Btn>
     </form>

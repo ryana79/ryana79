@@ -1,6 +1,6 @@
 import { createPublicClient } from "@/lib/supabase/public";
 import { todayInNJ, athleteName } from "@/lib/format";
-import { buildLeaderboard, availableProtocols, type Direction, type LeaderboardInput } from "@/lib/leaderboard";
+import { searchBoard, buildLeaderboard, availableProtocols, type Direction, type LeaderboardInput } from "@/lib/leaderboard";
 import type { ArticleRow, AthleteRow, EventRow, EventStaffRow, RankingRow, SponsorRow, TestTypeRow } from "@/lib/types";
 
 export const ATHLETE_PUBLIC_COLUMNS =
@@ -27,12 +27,11 @@ function db() {
 export async function getUpcomingEvents(limit = 6): Promise<EventRow[]> {
   return safe("upcoming-events", [], async () => {
     const today = todayInNJ();
-    // Keep turkey-bowl in the upcoming set after its date so mergeTurkeyBowl can carry stored media.
     const { data, error } = await db()
       .from("events")
       .select("*")
       .eq("status", "published")
-      .or(`event_date.gte.${today},slug.eq.turkey-bowl`)
+      .gte("event_date", today)
       .order("event_date", { ascending: true })
       .limit(limit);
     if (error) throw error;
@@ -48,8 +47,7 @@ export async function listEvents(params: EventListParams = {}): Promise<EventRow
     const today = todayInNJ();
     q = params.past
       ? q.lt("event_date", today).order("event_date", { ascending: false })
-      : // Keep turkey-bowl available for mergeTurkeyBowl media even after the event date.
-        q.or(`event_date.gte.${today},slug.eq.turkey-bowl`).order("event_date", { ascending: true });
+      : q.gte("event_date", today).order("event_date", { ascending: true });
     if (params.type) q = q.eq("event_type", params.type);
     if (params.region) q = q.eq("region", params.region);
     const { data, error } = await q.limit(100);
@@ -105,7 +103,9 @@ export async function searchAthletes(params: AthleteSearchParams) {
     const page = Math.max(1, params.page ?? 1);
     let q = db().from("athletes").select(ATHLETE_PUBLIC_COLUMNS, { count: "exact" });
     const term = params.q ? sanitizeSearch(params.q) : "";
-    if (term) q = q.or(`first_name.ilike.%${term}%,last_name.ilike.%${term}%,display_name.ilike.%${term}%`);
+    for (const word of term.split(/\s+/).filter(Boolean)) {
+      q = q.or(`first_name.ilike.%${word}%,last_name.ilike.%${word}%,display_name.ilike.%${word}%`);
+    }
     if (params.year) q = q.eq("graduation_year", params.year);
     if (params.position) q = q.or(`primary_position.eq.${params.position},secondary_position.eq.${params.position}`);
     if (params.region) q = q.eq("region", params.region);
@@ -224,7 +224,7 @@ export async function getTestTypes(): Promise<TestTypeRow[]> {
   });
 }
 
-export type LeaderboardFilters = { eventId?: string; year?: number; grade?: number; position?: string; region?: string; protocol?: string };
+export type LeaderboardFilters = { q?: string; eventId?: string; year?: number; grade?: number; position?: string; region?: string; protocol?: string };
 
 type LeaderRow = LeaderboardInput & {
   athleteSlug: string;
@@ -286,7 +286,8 @@ export async function getLeaderboard(testSlug: string, filters: LeaderboardFilte
     }
     const protocols = availableProtocols(rows);
     const protocol = filters.protocol && protocols.includes(filters.protocol) ? filters.protocol : protocols[0] ?? "standard";
-    const entries = buildLeaderboard(rows, test.direction as Direction, protocol).slice(0, limit);
+    const ranked = buildLeaderboard(rows, test.direction as Direction, protocol);
+    const entries = searchBoard(ranked, filters.q, limit);
     return { test: test as TestTypeRow, entries, protocols, protocol };
   });
 }

@@ -77,3 +77,10 @@ export function validateCombineValue(
   }
   return { ok: true, value: n };
 }
+
+/** Match only published names. Filter after ranking so finding one athlete never changes their rank. */
+export function searchBoard<T extends LeaderboardInput>(ranked: LeaderboardEntry<T>[], query: string | undefined, limit: number) {
+  const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+  const term = normalize(query ?? "");
+  return (term ? ranked.filter(row => normalize(row.athleteName).includes(term)) : ranked).slice(0, limit);
+}

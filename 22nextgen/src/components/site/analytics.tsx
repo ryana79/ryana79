@@ -49,7 +49,7 @@ export function AnalyticsConsent({ measurementId }: { measurementId: string | nu
         </>
       ) : null}
       {choice === "unset" ? (
-        <div role="dialog" aria-label="Analytics preferences" className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-3xl rounded-xl border border-white/10 bg-[#111827]/95 p-4 shadow-2xl backdrop-blur sm:p-5">
+        <div role="dialog" aria-label="Analytics preferences" className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[45] lg:bottom-3 max-h-[50dvh] overflow-y-auto mx-auto max-w-3xl rounded-xl border border-white/10 bg-[#111827]/95 p-4 shadow-2xl backdrop-blur sm:p-5">
           <p className="text-sm text-white/80">
             We use privacy-limited analytics to understand which pages and events are useful. We never send athlete names or personal details to analytics.{" "}
             <Link href="/privacy" className="text-brand underline underline-offset-4">Privacy policy</Link>

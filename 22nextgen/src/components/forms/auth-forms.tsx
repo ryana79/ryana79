@@ -155,7 +155,7 @@ export function LoginForm({
       </div>
       {error ? <p role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</p> : null}
       <Btn type="submit" disabled={pending} className="w-full">{pending ? <Loader2 className="size-4 animate-spin" /> : null}Log in</Btn>
-      <p className="text-center text-sm text-white/55">No account? <Link href="/register" className="text-brand underline underline-offset-4">Create one</Link></p>
+      <p className="text-center text-sm text-white/55">No account? <Link href="/register" className="text-brand underline underline-offset-4">Create a parent or adult account</Link></p>
     </form>
   );
 }

@@ -64,11 +64,18 @@ describe("event lead import", () => {
 
 describe("2027 calendar", () => {
   it("lists the four dates without treating them as past or regional", () => {
-    const events = mergeCalendarEvents([], {});
+    const today = "2026-12-13";
+    const events = mergeCalendarEvents([], { today });
     expect(events.map((event) => event.slug)).toEqual(["shore-easter-classic", "her-flag-performance", "usa-freedom-football-day", "turkey-bowl-2027"]);
     expect(events.every((event) => event.venue_name === null && event.price_cents === null && event.eligible_grades.length === 0)).toBe(true);
-    expect(mergeCalendarEvents([], { type: "combine" }).map((event) => event.slug)).toEqual(["her-flag-performance", "turkey-bowl-2027"]);
+    expect(mergeCalendarEvents([], { today, type: "combine" }).map((event) => event.slug)).toEqual(["her-flag-performance", "turkey-bowl-2027"]);
     expect(mergeCalendarEvents([], { region: "Central Jersey" })).toHaveLength(0);
-    expect(mergeCalendarEvents([], { past: true })).toHaveLength(0);
+    expect(mergeCalendarEvents([], { today, past: true })).toHaveLength(0);
+  });
+
+  it("keeps a two-day event upcoming through its final day", () => {
+    expect(mergeCalendarEvents([], { today: "2027-06-27" })[0].slug).toBe("her-flag-performance");
+    expect(mergeCalendarEvents([], { today: "2027-06-28", past: true }).map(e => e.slug))
+      .toEqual(["her-flag-performance", "shore-easter-classic"]);
   });
 });

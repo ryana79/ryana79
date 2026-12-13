@@ -1,3 +1,4 @@
+import { todayInNJ } from "@/lib/format";
 import type { EventRow } from "@/lib/types";
 
 /** Public slug. The page lives at /events/turkey-bowl. */
@@ -12,14 +13,14 @@ export const LOMBARDI_DIRECTIONS_URL =
 
 export const TURKEY_BOWL_COPY = {
   title: "2026 Turkey Bowl Youth Combine + Clinic",
-  summary: "Registration is closed. Youth and older divisions check in at Lombardi Field in Old Bridge.",
+  summary: "Youth combine results and highlights from Lombardi Field in Old Bridge.",
   presentedBy: "Presented by 22 Fitness × QB Life Academy",
   dateLabel: "Saturday, November 28, 2026",
   locationLabel: "Lombardi Field · Old Bridge, NJ",
   gradesLabel: "Grades 3–9",
   statusLabel: "Registration Closed",
   intro:
-    "Registration is closed. We’ll see our registered athletes at Lombardi Field on Saturday, November 28. Please check your division’s arrival time below.",
+    "Find verified results from the 2026 Turkey Bowl and explore upcoming events.",
   scheduleNote: "All times are Eastern. Check-in opens one hour before each division starts.",
   expect: [
     "Athletes will run the 40-yard dash and 5-10-5 shuttle, test their broad jump and vertical jump, and take part in position-specific coaching and a strength competition.",
@@ -65,7 +66,7 @@ export const TURKEY_BOWL_EVENT: EventRow = {
   slug: TURKEY_BOWL_SLUG,
   title: TURKEY_BOWL_COPY.title,
   event_type: "combine",
-  summary: "Registration is closed. Youth and older divisions check in at Lombardi Field in Old Bridge.",
+  summary: "Youth combine results and highlights from Lombardi Field in Old Bridge.",
   description: null,
   event_date: "2026-11-28",
   start_time: null,
@@ -144,20 +145,20 @@ export function checkInHref(slug: string): string {
   return `/events/${slug}#check-in`;
 }
 
-type EventFilter = { type?: string; region?: string; past?: boolean };
+type EventFilter = { type?: string; region?: string; past?: boolean; today?: string };
 
 function turkeyBowlMatches(filter: EventFilter): boolean {
-  if (filter.past) return false;
+  if (Boolean(filter.past) !== (TURKEY_BOWL_EVENT.event_date! < (filter.today ?? todayInNJ()))) return false;
   if (filter.type && filter.type !== "combine") return false;
   if (filter.region && filter.region !== "Central Jersey") return false;
   return true;
 }
 
-/** Ensures the closed Turkey Bowl appears in upcoming lists, and never as an open registration. */
+/** Keep the archived event available even if its stored row is missing. */
 export function mergeTurkeyBowl(events: EventRow[], filter: EventFilter = {}): EventRow[] {
   const existing = events.find((event) => event.slug === TURKEY_BOWL_SLUG);
   const rest = events.filter((event) => event.slug !== TURKEY_BOWL_SLUG);
   if (!turkeyBowlMatches(filter)) return rest;
   const event = asPublicTurkeyBowl(existing);
-  return [event, ...rest].sort((a, b) => (a.event_date ?? "9999").localeCompare(b.event_date ?? "9999"));
+  return [event, ...rest].sort((a, b) => (filter.past ? -1 : 1) * (a.event_date ?? "9999").localeCompare(b.event_date ?? "9999"));
 }

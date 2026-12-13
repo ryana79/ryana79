@@ -16,7 +16,7 @@ export default async function MembershipPage() {
   const { membership: m } = await getPublicSettings();
   return (
     <>
-      <PageHero eyebrow={m.name} title="Level up your profile" description="NEXT GEN+ is designed for athletes who want expanded profiles, performance tracking over time and premium media. Here is exactly what exists today and what is still planned." />
+      <PageHero eyebrow={m.name} title={m.billing_enabled ? "Membership" : "Membership coming soon"} description="Public athlete profiles and verified results are free. See which extras are planned for NEXT GEN+." />
       <Section className="!pt-10">
         <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
           <div className="space-y-8">

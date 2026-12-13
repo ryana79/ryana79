@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availableProtocols, buildLeaderboard, validateCombineValue, type LeaderboardInput } from "@/lib/leaderboard";
+import { searchBoard, availableProtocols, buildLeaderboard, validateCombineValue, type LeaderboardInput } from "@/lib/leaderboard";
 import { matchAthlete, normalizeName, withinFileKey, type MatchableAthlete } from "@/lib/matching";
 import { answerText, extractHints, extractRegistration, tokensMatch, validateApiBase, validateSubmission } from "@/lib/jotform-webhook";
 import { parseJotformInput, embedUrlForEvent } from "@/lib/jotform";
@@ -24,6 +24,15 @@ describe("leaderboard", () => {
   it("uses each athlete's best result once", () => {
     const board = buildLeaderboard([row("a", 5.6), row("a", 5.2), row("a", 5.9), row("b", 5.3)], "lower_is_better", "laser");
     expect(board.map((r) => [r.athleteId, r.value, r.rank])).toEqual([["a", 5.2, 1], ["b", 5.3, 2]]);
+  });
+
+  it("searches public names before limiting and keeps the original rank", () => {
+    const rows = Array.from({ length: 101 }, (_, i) => row(String(i), i + 1));
+    rows[100].athleteName = "Sample Runner";
+    const board = buildLeaderboard(rows, "lower_is_better", "laser");
+    expect(searchBoard(board, "  SAMPLE   run ", 100).map(r => r.rank)).toEqual([101]);
+    expect(searchBoard(board, "", 100)).toHaveLength(100);
+    expect(searchBoard(board, "unknown", 100)).toEqual([]);
   });
 
   it("never mixes protocols", () => {

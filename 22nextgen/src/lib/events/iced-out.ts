@@ -1,4 +1,4 @@
-/** Homepage campaign for the ICED OUT 8-week football program (marketing flyers only). */
+/** Prices and venue match the linked checkout. Update both when program details change. */
 export const ICED_OUT_SIGNUP_URL = "https://form.jotform.com/263376355201050";
 
 const dates = "Jan 9 – Feb 28, 2027";
@@ -11,7 +11,11 @@ export const ICED_OUT = {
   dates,
   location,
   support: `${dates} · ${location} · Saturday Offense · Sunday Defense`,
-  ctaLabel: "Sign Up",
+  ctaLabel: "Register now",
+  venue: "Danny P Ryan Field",
+  address: "34 North State Home Road, Monroe, NJ 08831",
+  singlePrice: 249,
+  bundlePrice: 399,
   signupUrl: ICED_OUT_SIGNUP_URL,
   programImage: {
     src: "/promo/iced-out/program.jpg",

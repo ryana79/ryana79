@@ -5,6 +5,7 @@ import { Award, ChevronRight, MapPin, PlayCircle, ShieldCheck, Trophy } from "lu
 import { getAthleteBySlug, type AthleteResultView } from "@/lib/data/public";
 import { Section } from "@/components/site/section";
 import { Badge } from "@/components/site/cards";
+import { ShareProfile } from "@/components/site/share-profile";
 import { PlayerCard } from "@/components/site/player-card";
 import { ButtonLink } from "@/components/site/btn";
 import { athleteName, formatEventDate, formatHeight, formatMeasurement, formatWeight } from "@/lib/format";
@@ -79,8 +80,15 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
             {a.graduation_year ? <Badge tone="neutral">Class of {a.graduation_year}</Badge> : null}
             {best.length ? <Badge tone="success">Verified combine results</Badge> : null}
           </div>
-          <h1 className="display-xl mt-4 text-6xl sm:text-8xl lg:text-9xl">{name}</h1>
+          <h1 className="display-xl mt-4 text-5xl [overflow-wrap:anywhere] sm:text-7xl lg:text-8xl">{name}</h1>
           <p className="mt-3 flex items-center gap-2 text-lg text-white/65"><MapPin className="size-5 text-brand" />{[a.team, a.town && a.state ? `${a.town}, ${a.state}` : a.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
+          <ShareProfile />
+          {best.length > 0 && <dl aria-label="Best verified results" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {best.map(m => <div key={m.slug} className="rounded-xl border border-blue-300/25 bg-blue-950/60 p-3">
+              <dt className="text-sm text-sky-200">{m.name}</dt>
+              <dd className="font-display text-3xl font-bold">{formatMeasurement(m.value,m.unit,m.decimals)}</dd>
+            </div>)}
+          </dl>}
         </div>
       </header>
 

@@ -4,11 +4,12 @@ import { CalendarX2 } from "lucide-react";
 import { EventCard } from "@/components/site/cards";
 import { CalendarEventCard } from "@/components/site/event-calendar";
 import { EmptyState, PageHero, Section } from "@/components/site/section";
-import { ButtonLink } from "@/components/site/btn";
 import { listEvents } from "@/lib/data/public";
 import { mergeTurkeyBowl } from "@/lib/events/turkey-bowl";
 import { calendarEvent, isCalendar2027, mergeCalendarEvents } from "@/lib/events/calendar-2027";
 import { EVENT_TYPES, REGIONS } from "@/lib/site";
+import { Filters } from "@/components/site/family";
+import { ICED_OUT } from "@/lib/events/iced-out";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -38,33 +39,45 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
 
   return (
     <>
-      <PageHero eyebrow="Compete" title={past ? "Past Events" : "Upcoming Events"} description="Combines, showcases and development camps built to test, teach and showcase the next generation of football talent." />
-      <Section className="!pt-10">
-        <div className="mb-8 flex flex-col gap-4">
+      <PageHero eyebrow="Compete" title={past ? "Past events" : "Upcoming events"} />
+      <Section className="!pt-5">
+        <div className="mb-5 flex flex-col gap-3">
           <nav aria-label="Event timing" className="flex gap-2">
             <Link href={href({ when: undefined })} className={chip(!past)} aria-current={!past ? "page" : undefined}>Upcoming</Link>
             <Link href={href({ when: "past" })} className={chip(past)} aria-current={past ? "page" : undefined}>Past</Link>
           </nav>
-          <nav aria-label="Event type" className="flex flex-wrap gap-2">
-            <Link href={href({ type: undefined })} className={chip(!type)}>All types</Link>
-            {EVENT_TYPES.map((t) => <Link key={t.value} href={href({ type: t.value })} className={chip(type === t.value)}>{t.label}</Link>)}
-          </nav>
-          <nav aria-label="Region" className="flex flex-wrap gap-2">
-            <Link href={href({ region: undefined })} className={chip(!region)}>All regions</Link>
-            {REGIONS.slice(0, 5).map((r) => <Link key={r} href={href({ region: r })} className={chip(region === r)}>{r}</Link>)}
-          </nav>
+          <form method="get">
+            {past && <input type="hidden" name="when" value="past" />}
+            <Filters reset={past ? "/events?when=past" : "/events"} active={!!(region || type)}>
+              <label>Event type<select className="field mt-1" name="type" defaultValue={type ?? ""}>
+                <option value="">All types</option>
+                {EVENT_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+              </select></label>
+              <label>Region<select className="field mt-1" name="region" defaultValue={region ?? ""}>
+                <option value="">All regions</option>
+                {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
+              </select></label>
+            </Filters>
+          </form>
+          {!past && !type && !region && (
+            <Link href="/#iced-out-schedule" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-300/25 bg-blue-950/50 p-4 hover:border-sky-300">
+              <div><strong className="font-display text-2xl uppercase">ICED OUT · Football training</strong>
+                <p className="mt-1 text-sm text-white/80">{ICED_OUT.dates} · {ICED_OUT.location} · Grades 2–12</p></div>
+              <span className="font-semibold text-sky-300">Schedule &amp; pricing →</span>
+            </Link>
+          )}
         </div>
         {events.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{events.map((e) => {
             const calendar = calendarEvent(e.slug);
-            return isCalendar2027(e.slug) && calendar ? <CalendarEventCard key={e.id} event={calendar} /> : <EventCard key={e.id} event={e} />;
+            return isCalendar2027(e.slug) && calendar ? <CalendarEventCard key={e.id} event={calendar} /> : <EventCard key={e.id} event={e} past={past} />;
           })}</div>
         ) : (
           <EmptyState
             icon={<CalendarX2 className="size-6" />}
             title={past ? "No past events to show" : "No events match right now"}
             description={past ? "Completed events will be listed here." : "No upcoming events are scheduled with these filters. Check back soon, new dates are announced here first."}
-            action={<ButtonLink href="/contact" size="sm" variant="outline">Ask about upcoming dates</ButtonLink>}
+            action={<Link className="text-sky-300 underline" href="/events">See upcoming events</Link>}
           />
         )}
       </Section>

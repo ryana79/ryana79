@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const data = await getEventBySlug(slug);
     const event = asPublicTurkeyBowl(data?.event);
     const image = mediaUrl(event.hero_image_path ?? event.card_image_path);
-    const description = "Registration is closed for the November 28, 2026 Turkey Bowl Youth Combine + Clinic at Lombardi Field in Old Bridge, NJ. Check-in times for grades 3–9.";
+    const description = "Results and highlights from the November 28, 2026 Turkey Bowl Youth Combine + Clinic at Lombardi Field in Old Bridge, NJ.";
     return {
       title: TURKEY_BOWL_COPY.title,
       description,

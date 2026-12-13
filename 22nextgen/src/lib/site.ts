@@ -8,30 +8,13 @@ export const BRAND = {
     "22 NEXT GEN is a New Jersey youth football events, athlete exposure and combine performance platform powered by 22 Fitness LLC.",
 } as const;
 
-export type NavItem = { label: string; href: string; children?: { label: string; href: string; description?: string }[] };
-
-export const NAV: NavItem[] = [
-  { label: "Events", href: "/events" },
-  {
-    label: "Athletes",
-    href: "/athletes",
-    children: [
-      { label: "Athlete Directory", href: "/athletes", description: "Approved public athlete profiles" },
-      { label: "Combine Results", href: "/combine-results", description: "Verified performance leaderboards" },
-      { label: "Rankings", href: "/rankings", description: "Editorial rankings by 22 NEXT GEN" },
-    ],
-  },
+export const NAV = [
+  { label: "Rankings", href: "/rankings" },
+  { label: "About 22 NEXT GEN", href: "/about" },
+  { label: "Contact", href: "/contact" },
   { label: "News", href: "/news" },
-  { label: "NEXT GEN+", href: "/membership" },
   { label: "Partners", href: "/partners" },
-  {
-    label: "About",
-    href: "/about",
-    children: [
-      { label: "About 22 NEXT GEN", href: "/about", description: "Our mission and approach" },
-      { label: "Contact", href: "/contact", description: "Reach the team" },
-    ],
-  },
+  { label: "NEXT GEN+", href: "/membership" },
 ];
 
 export const EVENT_TYPES = [

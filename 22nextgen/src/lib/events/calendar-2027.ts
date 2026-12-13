@@ -1,3 +1,4 @@
+import { todayInNJ } from "@/lib/format";
 import type { EventRow } from "@/lib/types";
 
 export type CalendarEvent = {
@@ -7,6 +8,7 @@ export type CalendarEvent = {
   teaser: string;
   details: string[];
   event_date: string;
+  endDate?: string;
   event_type: "combine" | "other";
 };
 
@@ -28,6 +30,7 @@ export const CALENDAR_2027: CalendarEvent[] = [
     teaser: "Two days. Combine testing and All-Star football.",
     details: ["Saturday: Girls flag football combine.", "Sunday: All-Star Game."],
     event_date: "2027-06-26",
+    endDate: "2027-06-27",
     event_type: "combine",
   },
   {
@@ -106,10 +109,14 @@ export function asPublicCalendar(event: CalendarEvent, row?: EventRow | null): E
   };
 }
 
-type EventFilter = { type?: string; region?: string; past?: boolean };
+type EventFilter = { type?: string; region?: string; past?: boolean; today?: string };
+
+export function calendarEnded(event: CalendarEvent, today = todayInNJ()) {
+  return (event.endDate ?? event.event_date) < today;
+}
 
 function calendarMatches(event: CalendarEvent, filter: EventFilter): boolean {
-  if (filter.past) return false;
+  if (Boolean(filter.past) !== calendarEnded(event, filter.today)) return false;
   if (filter.region) return false;
   if (filter.type && filter.type !== event.event_type) return false;
   return true;
@@ -119,5 +126,5 @@ function calendarMatches(event: CalendarEvent, filter: EventFilter): boolean {
 export function mergeCalendarEvents(events: EventRow[], filter: EventFilter = {}): EventRow[] {
   const extras = CALENDAR_2027.filter((event) => calendarMatches(event, filter)).map((event) => asPublicCalendar(event, events.find((row) => row.slug === event.slug)));
   const rest = events.filter((event) => !CALENDAR_2027_SLUGS.has(event.slug));
-  return [...rest, ...extras].sort((a, b) => (a.event_date ?? "9999").localeCompare(b.event_date ?? "9999"));
+  return [...rest, ...extras].sort((a, b) => (filter.past ? -1 : 1) * (a.event_date ?? "9999").localeCompare(b.event_date ?? "9999"));
 }

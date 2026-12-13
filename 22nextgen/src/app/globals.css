@@ -205,3 +205,76 @@
   from { opacity: .25; translate: 0 15px; }
   to { opacity: 1; translate: 0 0; }
 }
+
+@media (width < 64rem) {
+  body:has(.family-dock) {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
+  html:has(.family-dock) {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  .family-dock {
+    position: fixed;
+    z-index: 40;
+    bottom: calc(.6rem + env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% 0;
+    width: min(30rem, 100% - 1rem);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 5px;
+    border-radius: 22px;
+    background: #071528fa;
+    border: 1px solid #9dcaff44;
+    box-shadow: 0 6px 26px #0005;
+    color: #d0ddeb;
+  }
+  .family-dock > * {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 54px;
+    gap: 4px;
+    font-weight: 600;
+    font-size: clamp(.69rem,3vw,.8rem);
+    border-radius: 16px;
+    transition: background-color .2s, color .2s;
+  }
+  .family-dock svg { width: 21px; height: 21px; }
+  .family-dock :is([aria-current], [data-active=true]) { background: #095cd8; color: white; }
+  body:has(:is(input:not([type=checkbox],[type=radio]),textarea):focus) .family-dock { display: none; }
+  body:has(.family-dock) .field { font-size: 1rem; min-height: 48px; }
+}
+body:has(.family-dock) :is(footer nav a, header > div > a, main nav a) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+body:has(.family-dock) main :is(button, a.font-display) { min-height: 44px; }
+.family-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  cursor: pointer;
+  min-height: 52px;
+  font-weight: 600;
+  list-style: none;
+}
+.family-fold summary::-webkit-details-marker { display: none; }
+.family-fold summary::after {
+  content: "";
+  width: .55rem;
+  height: .55rem;
+  flex: none;
+  margin: 0 .35rem .25rem;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  transform: rotate(45deg);
+  transition: transform .2s;
+}
+.family-fold[open] summary::after { transform: rotate(225deg); margin-block: .25rem 0; }
+.family-fold[open] > div { padding-bottom: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .family-fold[open] > div { animation: page-enter .24s ease-out; }
+}

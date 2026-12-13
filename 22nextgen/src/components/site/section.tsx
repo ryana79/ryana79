@@ -70,12 +70,12 @@ export function EmptyState({
 
 export function PageHero({ eyebrow, title, description, children }: { eyebrow?: string; title: string; description?: string; children?: React.ReactNode }) {
   return (
-    <header className="hero-glow relative overflow-hidden border-b border-white/[0.06] pt-32 pb-14 sm:pt-40 sm:pb-20">
+    <header className="hero-glow relative overflow-hidden border-b border-white/[0.06] pt-24 pb-7 sm:pt-28 sm:pb-10 lg:pt-32">
       <div className="yard-lines absolute inset-0" aria-hidden />
       <div className="page-intro relative mx-auto max-w-7xl px-5 sm:px-8">
         {eyebrow ? <p className="kicker mb-4">{eyebrow}</p> : null}
-        <h1 className="display-xl italic max-w-4xl text-5xl sm:text-7xl lg:text-8xl">{title}</h1>
-        {description ? <p className="mt-5 max-w-2xl text-lg text-white/65">{description}</p> : null}
+        <h1 className="display-xl italic max-w-4xl text-[clamp(2.5rem,10vw,4.75rem)]">{title}</h1>
+        {description ? <p className="mt-3 max-w-2xl text-base text-white/75 sm:text-lg">{description}</p> : null}
         {children ? <div className="mt-8">{children}</div> : null}
       </div>
     </header>

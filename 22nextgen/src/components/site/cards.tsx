@@ -20,9 +20,9 @@ export function Badge({ children, tone = "brand", className }: { children: React
   return <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 font-display text-xs font-semibold uppercase tracking-[0.14em]", tones[tone], className)}>{children}</span>;
 }
 
-export function EventCard({ event, wide = false }: { event: EventRow; wide?: boolean }) {
+export function EventCard({ event, wide = false, past = false }: { event: EventRow; wide?: boolean; past?: boolean }) {
   const dp = dateParts(event.event_date);
-  const open = canRegister(event);
+  const open = !past && canRegister(event);
   const closed = event.registration_status === "closed";
   const directions = directionsFor(event);
   const poster = event.slug === TURKEY_BOWL_SLUG && !event.card_image_path && !event.hero_image_path;
@@ -47,7 +47,7 @@ export function EventCard({ event, wide = false }: { event: EventRow; wide?: boo
             <Badge>{typeLabel(event.event_type)}</Badge>
           </div>
         )}
-        {closed ? <div className="absolute inset-x-0 bottom-0 bg-amber-300 px-3 py-1.5 text-center font-display text-xs font-bold uppercase tracking-[0.16em] text-black">Registration Closed</div> : null}
+        {closed ? <div className="absolute inset-x-0 bottom-0 bg-amber-300 px-3 py-1.5 text-center font-display text-xs font-bold uppercase tracking-[0.16em] text-black">{past ? "Past event" : "Registration closed"}</div> : null}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
         <h3 className="font-display text-[1.65rem] font-extrabold uppercase leading-[0.95] tracking-wide text-balance sm:text-2xl">{event.title}</h3>
@@ -57,13 +57,18 @@ export function EventCard({ event, wide = false }: { event: EventRow; wide?: boo
           <li className="flex items-start gap-2"><Users className="mt-0.5 size-4 shrink-0 text-brand" />{eligibilityLabel(event)}</li>
         </ul>
         <div className="mt-auto flex flex-col gap-2 pt-2">
-          {closed ? null : (
+          {closed || past ? null : (
             <div>
               <div className="font-display text-2xl font-bold">{priceLabel(event)}</div>
               <div className="text-xs uppercase tracking-wider text-white/45">{registrationLabel(event.registration_status)}</div>
             </div>
           )}
-          {closed ? (
+          {past ? (
+            <div className="grid gap-2">
+              <ButtonLink href={`/events/${event.slug}`} variant="outline" className="relative z-20">Event recap</ButtonLink>
+              {event.event_type === "combine" && <ButtonLink className="relative z-20" href={`/combine-results?event=${event.id}`}>View results</ButtonLink>}
+            </div>
+          ) : closed ? (
             <div className="grid gap-2">
               <ButtonLink href={checkInHref(event.slug)} size="sm" className="relative z-20 w-full">View Check-In Schedule</ButtonLink>
               {directions ? <ButtonLink href={directions} external variant="outline" size="sm" className="relative z-20 w-full">Get Directions</ButtonLink> : null}
@@ -86,23 +91,25 @@ export function AthleteCard({ athlete, metrics = [] }: { athlete: AthleteRow; me
   return (
     <article className="card-surface card-hover group relative flex flex-col overflow-hidden">
       <Link href={`/athletes/${athlete.slug}`} className="absolute inset-0 z-10" aria-label={`View ${name}'s profile`} />
-      <div className="relative aspect-[4/5] overflow-hidden">
-        <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, 50vw" className="transition duration-700 motion-safe:group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-[#151515]/20 to-transparent" aria-hidden />
-        <div className="absolute bottom-0 left-0 right-0 p-4">
+      <div className="relative flex min-h-56 items-end overflow-hidden sm:min-h-80">
+        <div className="absolute inset-0">
+          <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="transition duration-700 motion-safe:group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-[#151515]/50 to-transparent" aria-hidden />
+        <div className="relative min-w-0 p-4 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-1.5">
             {athlete.primary_position ? <Badge>{athlete.primary_position}</Badge> : null}
             {athlete.graduation_year ? <Badge tone="neutral">Class of {athlete.graduation_year}</Badge> : null}
           </div>
           <h3 className="mt-2 font-display text-3xl font-extrabold uppercase leading-none">{name}</h3>
-          <p className="mt-1 text-sm text-white/60">{[athlete.team, athlete.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
+          <p className="mt-1 text-sm text-white/90">{[athlete.team, athlete.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
         </div>
       </div>
       {metrics.length ? (
-        <dl className="grid grid-cols-2 gap-px border-t border-white/[0.06] bg-white/[0.06]">
+        <dl className="grid grid-flow-col auto-cols-fr gap-px border-t border-white/[0.06] bg-white/[0.06]">
           {metrics.slice(0, 2).map((m) => (
             <div key={m.slug} className="bg-[#151515] px-4 py-3">
-              <dt className="text-[11px] uppercase tracking-wider text-white/45">{m.name}</dt>
+              <dt className="text-[11px] uppercase tracking-wider text-white/75">{m.name}</dt>
               <dd className="font-display text-xl font-bold">{formatMeasurement(m.value, m.unit, m.decimals)}</dd>
             </div>
           ))}

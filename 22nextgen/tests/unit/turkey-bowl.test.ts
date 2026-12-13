@@ -1,3 +1,4 @@
+import { todayInNJ } from "@/lib/format";
 import { describe, expect, it } from "vitest";
 import { LOMBARDI_DIRECTIONS_URL, TURKEY_BOWL_EVENT, asPublicTurkeyBowl, directionsFor, mergeTurkeyBowl } from "@/lib/events/turkey-bowl";
 import type { EventRow } from "@/lib/types";
@@ -24,12 +25,19 @@ describe("Turkey Bowl public event", () => {
     expect(event.gallery).toEqual([{ path: "events/turkey-bowl/gallery/demo.jpg", alt: "Turkey Bowl" }]);
   });
 
-  it("shows on upcoming and combine lists, and stays off other filters", () => {
-    expect(mergeTurkeyBowl([]).map((event) => event.slug)).toEqual(["turkey-bowl"]);
-    expect(mergeTurkeyBowl([], { type: "combine" })).toHaveLength(1);
-    expect(mergeTurkeyBowl([], { type: "showcase" })).toHaveLength(0);
-    expect(mergeTurkeyBowl([], { past: true })).toHaveLength(0);
-    const duplicate = mergeTurkeyBowl([TURKEY_BOWL_EVENT, { ...TURKEY_BOWL_EVENT, id: "other", slug: "spring-showcase", event_date: "2026-12-01" } as EventRow]);
-    expect(duplicate.map((event) => event.slug)).toEqual(["turkey-bowl", "spring-showcase"]);
+  it("moves to past events at New Jersey midnight and preserves the stored record", () => {
+    const before = todayInNJ(new Date("2026-11-29T04:59:59Z"));
+    const today = todayInNJ(new Date("2026-11-29T05:00:00Z"));
+    expect(mergeTurkeyBowl([], { today: before })).toHaveLength(1);
+    expect(mergeTurkeyBowl([TURKEY_BOWL_EVENT], { today })).toEqual([]);
+    const past = { past: true, today };
+    expect(mergeTurkeyBowl([], { ...past, type: "combine" })).toHaveLength(1);
+    expect(mergeTurkeyBowl([], { ...past, type: "showcase" })).toHaveLength(0);
+    expect(mergeTurkeyBowl([], { ...past, region: "North Jersey" })).toHaveLength(0);
+    const stored = { ...TURKEY_BOWL_EVENT, id: "stored", hero_image_path: "photo.jpg" };
+    const older: EventRow = { ...stored, id: "other", slug: "older", event_date: "2026-10-02" };
+    const events = mergeTurkeyBowl([older, stored], past);
+    expect(events.map(event => event.id)).toEqual(["stored", "other"]);
+    expect(events[0].hero_image_path).toBe("photo.jpg");
   });
 });

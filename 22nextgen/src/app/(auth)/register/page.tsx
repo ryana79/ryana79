@@ -1,3 +1,4 @@
+import { ICED_OUT } from "@/lib/events/iced-out";
 import type { Metadata } from "next";
 import { RegisterForm } from "@/components/forms/auth-forms";
 
@@ -12,6 +13,10 @@ export default function RegisterPage() {
         Athlete profiles are created and published by 22 NEXT GEN staff after registration and recorded parental consent. Guardian dashboards for managing athletes are coming later. An account does not make any child&apos;s information public.
       </p>
       <RegisterForm />
+      <p className="mt-5 border-t border-white/15 pt-4 text-sm text-white/80">
+        Here for football training? No site account is required.{" "}
+        <a href={ICED_OUT.signupUrl} className="inline-flex min-h-11 items-center font-semibold text-sky-300 underline">Register for ICED OUT ↗</a>
+      </p>
     </>
   );
 }
