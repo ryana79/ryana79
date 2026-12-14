@@ -178,14 +178,24 @@ export function UpcomingEventsSection({ cfg, events }: { cfg: HomepageSettings["
   );
 }
 
-export function FeaturedAthletesSection({ cfg, athletes, metrics }: { cfg: HomepageSettings["athletes"]; athletes: AthleteRow[]; metrics: Map<string, { slug: string; name: string; unit: string; decimals: number; value: number }[]> }) {
+export function FeaturedAthletesSection({
+  cfg,
+  athletes,
+  metrics,
+  rankBadges,
+}: {
+  cfg: HomepageSettings["athletes"];
+  athletes: AthleteRow[];
+  metrics: Map<string, { slug: string; name: string; unit: string; decimals: number; value: number }[]>;
+  rankBadges?: Map<string, { label: string } | null>;
+}) {
   return (
     <Section tone="surface2">
       <SectionHeader eyebrow="Get Discovered" title={cfg.title} description={cfg.description} href="/athletes" hrefLabel="Athlete directory" />
       {athletes.length ? (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {athletes.map((a) => (
-            <div key={a.id} className="rise-in"><AthleteCard athlete={a} metrics={metrics.get(a.id)} /></div>
+            <div key={a.id} className="rise-in"><AthleteCard athlete={a} metrics={metrics.get(a.id)} rankBadge={rankBadges?.get(a.id)} /></div>
           ))}
         </div>
       ) : (

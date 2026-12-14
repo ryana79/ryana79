@@ -37,8 +37,11 @@ export default async function RankingPage({ params }: { params: Promise<{ slug: 
                   <span className="relative size-16 shrink-0 overflow-hidden rounded-lg"><MediaImage path={e.athlete.profile_image_path} alt="" sizes="64px" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-display text-2xl font-bold uppercase">{athleteName(e.athlete)}</span>
-                    <span className="block truncate text-sm text-white/50">{[e.athlete.primary_position, e.athlete.graduation_year ? `Class of ${e.athlete.graduation_year}` : null, e.athlete.team].filter(Boolean).join(" · ")}</span>
-                    {e.note ? <span className="mt-1 block text-sm text-white/70">{e.note}</span> : null}
+                    {e.note ? (
+                      <span className="block truncate text-sm text-white/70">{e.note}</span>
+                    ) : (
+                      <span className="block truncate text-sm text-white/50">{[e.athlete.primary_position, e.athlete.graduation_year ? `Class of ${e.athlete.graduation_year}` : null, e.athlete.team].filter(Boolean).join(" · ")}</span>
+                    )}
                   </span>
                 </Link>
               </li>
