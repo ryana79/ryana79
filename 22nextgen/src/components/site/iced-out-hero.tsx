@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Anton } from "next/font/google";
-import { ArrowDown, ArrowUpRight, CalendarDays, FileImage, MapPin, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUpRight, CalendarDays, FileImage, MapPin } from "lucide-react";
 import { ICED_OUT } from "@/lib/events/iced-out";
 import { ButtonLink } from "./btn";
 import styles from "./iced-out.module.css";
@@ -22,8 +22,16 @@ export function IcedOutHero() {
     <section className={styles.hero} aria-labelledby="program-title">
       <div className={styles.stage}>
         <picture className={styles.scene}>
-          <source media="(max-width: 47.99rem)" srcSet="/promo/iced-out/runner-mobile.webp" />
-          <Image src="/promo/iced-out/runner.webp" alt="" fill loading="eager" fetchPriority="high" unoptimized />
+          <source media="(max-width: 47.99rem)" srcSet={ICED_OUT.heroMobile.src} />
+          <Image
+            src={ICED_OUT.heroDesktop.src}
+            alt={ICED_OUT.heroDesktop.alt}
+            fill
+            loading="eager"
+            fetchPriority="high"
+            unoptimized
+            sizes="100vw"
+          />
         </picture>
         <div className={styles.snow} aria-hidden />
         <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
@@ -40,9 +48,6 @@ export function IcedOutHero() {
             <p className="mt-2 font-semibold text-sky-200">Grades 2–12 &nbsp; · &nbsp; From ${ICED_OUT.singlePrice}</p>
             <div className={styles.actions}>
               <SignupLink />
-              <ButtonLink href="/combine-results" size="lg" variant="outline">
-                See results <Trophy aria-hidden className="size-5" />
-              </ButtonLink>
             </div>
             <a href="#iced-out-schedule" className="mt-2 inline-flex min-h-11 items-center gap-2 font-medium text-sky-200 hover:text-white">
               View schedule <ArrowDown aria-hidden className="size-4" />
