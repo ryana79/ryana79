@@ -11,7 +11,7 @@ export const ICED_OUT = {
   dates,
   location,
   support: `${dates} · ${location} · Saturday Offense · Sunday Defense`,
-  ctaLabel: "Register now",
+  ctaLabel: "Register for ICED OUT",
   venue: "Danny P Ryan Field",
   address: "34 North State Home Road, Monroe, NJ 08831",
   singlePrice: 249,
@@ -19,9 +19,15 @@ export const ICED_OUT = {
   signupUrl: ICED_OUT_SIGNUP_URL,
   programImage: {
     src: "/promo/iced-out/program.jpg",
-    alt: "ICED OUT 8-week football program flyer — performance, speed, agility, footwork, and football development. Scan to sign up.",
-    width: 1080,
-    height: 1350,
+    alt: "ICED OUT 8-week running back program flyer — real 22 Fitness backs developed this offseason. Sign up online.",
+    width: 1199,
+    height: 1312,
+  },
+  heroImage: {
+    src: "/promo/iced-out/backs-flyer.jpg",
+    alt: "ICED OUT running backs from the 22 Fitness offseason program",
+    width: 1199,
+    height: 1312,
   },
   scheduleImage: {
     src: "/promo/iced-out/schedule.jpg",

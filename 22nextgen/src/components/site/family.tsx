@@ -87,7 +87,7 @@ const questions = [
   ["How much does it cost?", <>Offense or defense costs ${program.singlePrice} for eight weeks. Both together cost ${program.bundlePrice}.</>],
   ["Where and when is training?", <>{program.dates} at {program.venue}, {program.address}. Sessions last 75 minutes.</>],
   ["Can my child play both days?", <>Yes. Select the program bundle on the <a href={program.signupUrl}>registration form</a> for Saturday offense and Sunday defense.</>],
-  ["Where can I find results?", <>Visit <Link href="/combine-results">Results</Link>, select a test and search by athlete name. Only verified results for public profiles appear.</>],
+  ["Where can I find Turkey Bowl results?", <>Open the <Link href="/events/turkey-bowl">Turkey Bowl</Link> event page or <Link href="/combine-results">combine results</Link>, then search by athlete name. Only verified results for public profiles appear.</>],
   ["How does a profile become public?", <>A parent or guardian must give consent and 22 NEXT GEN staff must approve the profile. Creating an account does not publish a profile.</>],
   ["How do I reach the team?", <>Send a message through our <Link href="/contact">contact form</Link>. Please leave out children’s personal details.</>],
 ] as const;
