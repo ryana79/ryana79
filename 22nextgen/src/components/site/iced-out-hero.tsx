@@ -18,21 +18,21 @@ function SignupLink() {
 }
 
 export function IcedOutHero() {
-  const flyer = ICED_OUT.heroImage;
   return (
     <section className={styles.hero} aria-labelledby="program-title">
       <div className={styles.stage}>
-        <div className={styles.scene}>
+        <picture className={styles.scene}>
+          <source media="(max-width: 47.99rem)" srcSet={ICED_OUT.heroMobile.src} />
           <Image
-            src={flyer.src}
-            alt={flyer.alt}
+            src={ICED_OUT.heroDesktop.src}
+            alt={ICED_OUT.heroDesktop.alt}
             fill
             loading="eager"
             fetchPriority="high"
             unoptimized
             sizes="100vw"
           />
-        </div>
+        </picture>
         <div className={styles.snow} aria-hidden />
         <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
           <div className={styles.copy}>
