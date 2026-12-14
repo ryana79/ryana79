@@ -18,20 +18,21 @@ function SignupLink() {
 }
 
 export function IcedOutHero() {
+  const flyer = ICED_OUT.heroImage;
   return (
     <section className={styles.hero} aria-labelledby="program-title">
       <div className={styles.stage}>
-        <picture className={styles.scene}>
-          <source media="(max-width: 47.99rem)" srcSet="/promo/iced-out/runner-mobile.webp" />
+        <div className={styles.scene}>
           <Image
-            src="/promo/iced-out/runner.webp"
-            alt="ICED OUT running backs from the 22 Fitness offseason program"
+            src={flyer.src}
+            alt={flyer.alt}
             fill
             loading="eager"
             fetchPriority="high"
             unoptimized
+            sizes="100vw"
           />
-        </picture>
+        </div>
         <div className={styles.snow} aria-hidden />
         <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
           <div className={styles.copy}>

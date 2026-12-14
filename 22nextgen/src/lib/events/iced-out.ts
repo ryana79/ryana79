@@ -25,7 +25,7 @@ export const ICED_OUT = {
   },
   heroImage: {
     src: "/promo/iced-out/backs-flyer.jpg",
-    alt: "ICED OUT running backs from the 22 Fitness offseason program",
+    alt: "ICED OUT 8-week running back program flyer with four real 22 Fitness backs developed this offseason",
     width: 1199,
     height: 1312,
   },
