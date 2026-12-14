@@ -11,7 +11,7 @@ export const defaultShareImage = {
 export const icedOutShareImage = {
   ...defaultShareImage,
   url: "/iced-out-share.jpg",
-  alt: "22 NEXT GEN ICED OUT — 8-week football program in Monroe, NJ, January 9 to February 28, 2027.",
+  alt: "ICED OUT 8-week running back program — real 22 Fitness backs, Monroe NJ, Jan 9 – Feb 28, 2027.",
 };
 
 export const socialDefaults = {
