@@ -21,12 +21,13 @@
 }
 
 .scene { z-index: -2; overflow: hidden; }
-.scene img { object-fit: cover; object-position: 62% 12%; }
+/* Bias right so Old Bridge / #6 / BCL dominate; left copy sits on a solid wash, not a single silhouette */
+.scene img { object-fit: cover; object-position: 72% 32%; }
 .scene::after {
   content: "";
   background:
-    linear-gradient(0deg, #050f1f, #050f1fcc 16%, transparent 40%),
-    linear-gradient(90deg, #030c1cfa, #03132af2 24%, #04162dc2 44%, #04162d66 62%, transparent 78%);
+    linear-gradient(0deg, #050f1f, transparent 26%),
+    linear-gradient(90deg, #030c1c 0%, #030c1c 26%, #030c1cfa 38%, #04162dcc 52%, transparent 72%);
 }
 
 .title {
@@ -100,8 +101,8 @@
     text-align: center;
   }
   .scene { bottom: auto; height: min(94vw, 53svh, 32rem); }
-  .scene img { object-position: center 8%; }
-  .scene::after { background: linear-gradient(0deg, #050f1f 1%, #050f1fe6 28%, transparent 58%); }
+  .scene img { object-position: center 20%; }
+  .scene::after { background: linear-gradient(0deg, #050f1f 2%, #050f1ff0 30%, transparent 62%); }
   .copy > p:first-child { justify-content: center; font-size: .74rem; }
   .title { margin-inline: auto; font-size: min(22vw, 6.4rem); }
   .program { font-size: min(5.4vw, 1.65rem); }
@@ -113,7 +114,7 @@
   .schedule .signup { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scene img { animation: settle 1.5s cubic-bezier(.18,.7,.18,1); transform-origin: 62% 12%; }
+  .scene img { animation: settle 1.5s cubic-bezier(.18,.7,.18,1); transform-origin: 55% 30%; }
   .copy > * { animation: enter .6s cubic-bezier(.22,1,.36,1) backwards; }
   .copy > :nth-child(2) { animation-delay: .05s; }
   .copy > :nth-child(3) { animation-delay: .11s; }

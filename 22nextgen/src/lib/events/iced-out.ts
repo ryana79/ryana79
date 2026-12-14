@@ -23,11 +23,24 @@ export const ICED_OUT = {
     width: 1199,
     height: 1312,
   },
+  /** Full flyer (portrait). Hero uses landscape crops derived from this same flyer. */
   heroImage: {
     src: "/promo/iced-out/backs-flyer.jpg",
     alt: "ICED OUT 8-week running back program flyer with four real 22 Fitness backs developed this offseason",
     width: 1199,
     height: 1312,
+  },
+  heroDesktop: {
+    src: "/promo/iced-out/hero-desktop.jpg",
+    alt: "Four real 22 Fitness running backs from the ICED OUT offseason program",
+    width: 1920,
+    height: 897,
+  },
+  heroMobile: {
+    src: "/promo/iced-out/hero-mobile.jpg",
+    alt: "Four real 22 Fitness running backs from the ICED OUT offseason program",
+    width: 1080,
+    height: 649,
   },
   scheduleImage: {
     src: "/promo/iced-out/schedule.jpg",
