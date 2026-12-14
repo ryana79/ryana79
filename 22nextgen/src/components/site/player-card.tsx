@@ -6,7 +6,16 @@ import { BadgeCheck } from "lucide-react";
 type Metric = { slug: string; name: string; unit: string; decimals: number; value: number };
 
 /** Branded 22 NEXT GEN player card. Only approved public fields; image download is a planned NEXT GEN+ feature. */
-export function PlayerCard({ athlete, metrics }: { athlete: AthleteRow; metrics: Metric[] }) {
+export function PlayerCard({
+  athlete,
+  metrics,
+  rankBadge,
+}: {
+  athlete: AthleteRow;
+  metrics: Metric[];
+  /** Primary ranking badge pinned to the top of the card photo. */
+  rankBadge?: { label: string } | null;
+}) {
   const name = athleteName(athlete);
   const hw = [formatHeight(athlete.height_in), formatWeight(athlete.weight_lb)].filter(Boolean).join(" · ");
   return (
@@ -20,6 +29,11 @@ export function PlayerCard({ athlete, metrics }: { athlete: AthleteRow; metrics:
         <div className="relative mx-5 mt-3 aspect-[4/4.4] overflow-hidden rounded-xl">
           <MediaImage path={athlete.profile_image_path} alt={name} sizes="384px" priority />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0a0d14] via-transparent to-transparent" aria-hidden />
+          {rankBadge ? (
+            <div className="absolute left-3 top-3 rounded-md bg-brand px-3 py-1 font-display text-sm font-extrabold uppercase tracking-wide text-[#04101f] shadow-[0_10px_30px_-12px_rgba(20,125,255,0.95)]">
+              {rankBadge.label}
+            </div>
+          ) : null}
           {athlete.primary_position ? (
             <div className="absolute right-3 top-3 rounded-md bg-brand px-3 py-1 font-display text-xl font-extrabold">{athlete.primary_position}</div>
           ) : null}

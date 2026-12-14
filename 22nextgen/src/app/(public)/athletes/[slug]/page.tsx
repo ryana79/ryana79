@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Award, ChevronRight, MapPin, PlayCircle, ShieldCheck, Trophy } from "lucide-react";
-import { getAthleteBySlug, type AthleteResultView } from "@/lib/data/public";
+import { getAthleteBySlug, getAthleteRankingBadges, type AthleteResultView } from "@/lib/data/public";
 import { Section } from "@/components/site/section";
 import { Badge } from "@/components/site/cards";
 import { ShareProfile } from "@/components/site/share-profile";
 import { PlayerCard } from "@/components/site/player-card";
 import { ButtonLink } from "@/components/site/btn";
 import { athleteName, formatEventDate, formatHeight, formatMeasurement, formatWeight } from "@/lib/format";
+import { primaryRankingBadge } from "@/lib/rankings/confirmed-top20";
 import { parseVideoUrl } from "@/lib/video";
 import { isAthleteIndexable } from "@/lib/privacy";
 import { socialDefaults } from "@/lib/share";
@@ -45,6 +46,8 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
   if (!data) notFound();
   const { athlete: a, results, events } = data;
   const name = athleteName(a);
+  const rankingBadges = await getAthleteRankingBadges([a.id]);
+  const rankBadge = primaryRankingBadge(rankingBadges.get(a.id) ?? []);
   const groups = groupResults(results);
   const best = groups
     .map((g) => {
@@ -76,6 +79,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
             <Link href="/athletes" className="hover:text-white">Athletes</Link><ChevronRight className="size-3.5" /><span className="text-white/80">{name}</span>
           </nav>
           <div className="flex flex-wrap gap-2">
+            {rankBadge ? <Badge>{rankBadge.label}</Badge> : null}
             {a.primary_position ? <Badge>{a.primary_position}</Badge> : null}
             {a.graduation_year ? <Badge tone="neutral">Class of {a.graduation_year}</Badge> : null}
             {best.length ? <Badge tone="success">Verified combine results</Badge> : null}
@@ -95,7 +99,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
       <Section className="!pt-10">
         <div className="grid gap-12 lg:grid-cols-[22rem_1fr]">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <PlayerCard athlete={a} metrics={best} />
+            <PlayerCard athlete={a} metrics={best} rankBadge={rankBadge} />
             <p className="mt-4 text-center text-xs text-white/40">Downloadable player cards are planned for NEXT GEN+.</p>
           </div>
 

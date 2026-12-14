@@ -86,7 +86,16 @@ export function EventCard({ event, wide = false, past = false }: { event: EventR
 
 type Metric = { slug: string; name: string; unit: string; decimals: number; value: number };
 
-export function AthleteCard({ athlete, metrics = [] }: { athlete: AthleteRow; metrics?: Metric[] }) {
+export function AthleteCard({
+  athlete,
+  metrics = [],
+  rankBadge,
+}: {
+  athlete: AthleteRow;
+  metrics?: Metric[];
+  /** Primary ranking badge pinned to the top of the card photo. */
+  rankBadge?: { label: string } | null;
+}) {
   const name = athleteName(athlete);
   return (
     <article className="card-surface card-hover group relative flex flex-col overflow-hidden">
@@ -96,6 +105,11 @@ export function AthleteCard({ athlete, metrics = [] }: { athlete: AthleteRow; me
           <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="max-sm:object-top transition duration-700 motion-safe:group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-[#151515]/50 to-transparent" aria-hidden />
+        {rankBadge ? (
+          <div className="absolute left-3 top-3 z-[1]">
+            <Badge className="border-brand/50 bg-brand text-[#04101f] shadow-[0_8px_24px_-12px_rgba(20,125,255,0.9)]">{rankBadge.label}</Badge>
+          </div>
+        ) : null}
         <div className="relative min-w-0 p-4 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-1.5">
             {athlete.primary_position ? <Badge>{athlete.primary_position}</Badge> : null}

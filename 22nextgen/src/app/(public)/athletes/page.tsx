@@ -5,7 +5,8 @@ import { UserRoundCheck } from "lucide-react";
 import { AthleteCard } from "@/components/site/cards";
 import { EmptyState, PageHero, Section } from "@/components/site/section";
 import { ButtonLink } from "@/components/site/btn";
-import { getAthleteFilterOptions, getBestMetrics, searchAthletes } from "@/lib/data/public";
+import { getAthleteFilterOptions, getAthleteRankingBadges, getBestMetrics, searchAthletes } from "@/lib/data/public";
+import { primaryRankingBadge } from "@/lib/rankings/confirmed-top20";
 import { POSITIONS } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -26,7 +27,8 @@ export default async function AthletesPage({ searchParams }: { searchParams: SP 
     searchAthletes({ q: sp.q?.slice(0, 60), year, position, region: sp.region?.slice(0, 40), team: sp.team?.slice(0, 80), sort, page }),
     getAthleteFilterOptions(),
   ]);
-  const metrics = await getBestMetrics(result.athletes.map((a) => a.id));
+  const athleteIds = result.athletes.map((a) => a.id);
+  const [metrics, rankingBadges] = await Promise.all([getBestMetrics(athleteIds), getAthleteRankingBadges(athleteIds)]);
   const pages = Math.max(1, Math.ceil(result.total / result.pageSize));
   const filtered = !!(sp.q || year || position || sp.region || sp.team);
 
@@ -68,7 +70,7 @@ export default async function AthletesPage({ searchParams }: { searchParams: SP 
 
         {result.athletes.length ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{result.athletes.map((a) => <AthleteCard key={a.id} athlete={a} metrics={metrics.get(a.id)} />)}</div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{result.athletes.map((a) => <AthleteCard key={a.id} athlete={a} metrics={metrics.get(a.id)} rankBadge={primaryRankingBadge(rankingBadges.get(a.id) ?? [])} />)}</div>
             {pages > 1 ? (
               <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-2">
                 {page > 1 ? <ButtonLink href={pageHref(page - 1)} variant="outline" size="sm" rel="prev">Previous</ButtonLink> : null}
