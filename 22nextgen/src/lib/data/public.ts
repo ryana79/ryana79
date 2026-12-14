@@ -1,6 +1,7 @@
 import { createPublicClient } from "@/lib/supabase/public";
 import { todayInNJ, athleteName } from "@/lib/format";
 import { searchBoard, buildLeaderboard, availableProtocols, type Direction, type LeaderboardInput } from "@/lib/leaderboard";
+import { shortRankingBadgeLabel, type RankingBadge } from "@/lib/rankings/confirmed-top20";
 import type { ArticleRow, AthleteRow, EventRow, EventStaffRow, RankingRow, SponsorRow, TestTypeRow } from "@/lib/types";
 
 export const ATHLETE_PUBLIC_COLUMNS =
@@ -395,5 +396,32 @@ export async function getRankingBySlug(slug: string) {
       .eq("ranking_id", ranking.id)
       .order("rank");
     return { ranking: ranking as RankingRow, entries: (entries ?? []) as unknown as { id: string; rank: number; note: string | null; athlete: Pick<AthleteRow, "slug" | "first_name" | "last_name" | "display_name" | "profile_image_path" | "primary_position" | "graduation_year" | "team" | "region"> }[] };
+  });
+}
+
+/** Published ranking badges keyed by athlete id (for AthleteCard / PlayerCard chrome). */
+export async function getAthleteRankingBadges(athleteIds: string[]): Promise<Map<string, RankingBadge[]>> {
+  const out = new Map<string, RankingBadge[]>();
+  if (!athleteIds.length) return out;
+  return safe("athlete-ranking-badges", out, async () => {
+    const { data, error } = await db()
+      .from("ranking_entries")
+      .select("athlete_id, rank, ranking:rankings!inner(slug, title, status)")
+      .in("athlete_id", athleteIds)
+      .eq("ranking.status", "published");
+    if (error) throw error;
+    for (const row of (data ?? []) as unknown as { athlete_id: string; rank: number; ranking: { slug: string; title: string; status: string } }[]) {
+      if (!row.ranking || row.ranking.status !== "published") continue;
+      const badge: RankingBadge = {
+        rankingSlug: row.ranking.slug,
+        rankingTitle: row.ranking.title,
+        rank: row.rank,
+        label: shortRankingBadgeLabel(row.ranking.slug, row.ranking.title, row.rank),
+      };
+      const list = out.get(row.athlete_id) ?? [];
+      list.push(badge);
+      out.set(row.athlete_id, list);
+    }
+    return out;
   });
 }
