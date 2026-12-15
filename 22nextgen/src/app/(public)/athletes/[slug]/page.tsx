@@ -1,3 +1,4 @@
+import { AttemptHistory } from "@/components/site/attempt-history";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -117,33 +118,7 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
               <h2 id="combine" className="display-xl mb-5 flex items-center gap-3 text-4xl"><Trophy className="size-7 text-brand" /> Verified combine results</h2>
               {groups.length ? (
                 <div className="space-y-5">
-                  {groups.map((g) => {
-                    const t = g[0].test;
-                    return (
-                      <div key={t.slug} className="card-surface overflow-hidden">
-                        <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3">
-                          <h3 className="font-display text-2xl font-bold uppercase">{t.name}</h3>
-                          <span className="text-xs uppercase tracking-wider text-white/40">{t.direction === "lower_is_better" ? "Lower is better" : "Higher is better"}</span>
-                        </div>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-sm">
-                            <caption className="sr-only">{t.name} results history</caption>
-                            <thead className="text-left text-xs uppercase tracking-wider text-white/40"><tr><th scope="col" className="px-5 py-2">Event</th><th scope="col" className="px-5 py-2">Date</th><th scope="col" className="px-5 py-2">Protocol</th><th scope="col" className="px-5 py-2 text-right">Result</th></tr></thead>
-                            <tbody>
-                              {g.map((r) => (
-                                <tr key={r.id} className="border-t border-white/[0.05]">
-                                  <td className="px-5 py-3">{r.event ? <Link className="hover:text-brand" href={`/events/${r.event.slug}`}>{r.event.title}</Link> : "—"}</td>
-                                  <td className="px-5 py-3 text-white/60">{r.tested_on ? formatEventDate(r.tested_on, "short") : r.event?.event_date ? formatEventDate(r.event.event_date, "short") : "—"}</td>
-                                  <td className="px-5 py-3 capitalize text-white/60">{r.protocol.replace(/_/g, " ")}</td>
-                                  <td className="px-5 py-3 text-right font-display text-xl font-bold">{formatMeasurement(Number(r.value), r.unit, t.decimals)}</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {groups.map(g => <AttemptHistory key={g[0].test.slug} results={g} />)}
                 </div>
               ) : (
                 <p className="rounded-xl border border-dashed border-white/15 p-8 text-center text-sm text-white/50">No verified combine results yet.</p>
