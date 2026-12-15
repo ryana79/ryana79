@@ -2,14 +2,13 @@ import { AttemptHistory } from "@/components/site/attempt-history";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Award, ChevronRight, MapPin, PlayCircle, ShieldCheck, Trophy } from "lucide-react";
+import { Award, ChevronRight, PlayCircle, ShieldCheck, Trophy } from "lucide-react";
 import { getAthleteBySlug, getAthleteRankingBadges, type AthleteResultView } from "@/lib/data/public";
 import { Section } from "@/components/site/section";
-import { Badge } from "@/components/site/cards";
 import { ShareProfile } from "@/components/site/share-profile";
 import { PlayerCard } from "@/components/site/player-card";
 import { ButtonLink } from "@/components/site/btn";
-import { athleteName, formatEventDate, formatHeight, formatMeasurement, formatWeight } from "@/lib/format";
+import { athleteName, formatEventDate, formatHeight, formatWeight } from "@/lib/format";
 import { primaryRankingBadge } from "@/lib/rankings/confirmed-top20";
 import { parseVideoUrl } from "@/lib/video";
 import { isAthleteIndexable } from "@/lib/privacy";
@@ -73,49 +72,35 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <header className="hero-glow relative overflow-hidden pt-28 sm:pt-36">
+      <header className="profile-intro hero-glow relative pt-20 lg:pt-24">
         <div className="yard-lines absolute inset-0" aria-hidden />
-        <div className="relative mx-auto max-w-7xl px-5 pb-12 sm:px-8">
-          <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1 text-sm text-white/50">
-            <Link href="/athletes" className="hover:text-white">Athletes</Link><ChevronRight className="size-3.5" /><span className="text-white/80">{name}</span>
-          </nav>
-          <div className="flex flex-wrap gap-2">
-            {rankBadge ? <Badge>{rankBadge.label}</Badge> : null}
-            {a.primary_position ? <Badge>{a.primary_position}</Badge> : null}
-            {a.graduation_year ? <Badge tone="neutral">Class of {a.graduation_year}</Badge> : null}
-            {best.length ? <Badge tone="success">Verified combine results</Badge> : null}
+        <div className="relative mx-auto max-w-7xl px-5 pb-6 sm:px-8">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm text-slate-300">
+              <Link href="/athletes" className="inline-flex min-h-11 items-center hover:text-white">Athletes</Link>
+              <ChevronRight className="size-3.5 shrink-0" /><span className="truncate">{name}</span>
+            </nav>
+            <div className="hidden lg:block"><ShareProfile /></div>
           </div>
-          <h1 className="display-xl mt-4 text-5xl [overflow-wrap:anywhere] sm:text-7xl lg:text-8xl">{name}</h1>
-          <p className="mt-3 flex items-center gap-2 text-lg text-white/65"><MapPin className="size-5 text-brand" />{[a.team, a.town && a.state ? `${a.town}, ${a.state}` : a.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
-          <ShareProfile />
-          {best.length > 0 && <dl aria-label="Best verified results" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {best.map(m => <div key={m.slug} className="rounded-xl border border-blue-300/25 bg-blue-950/60 p-3">
-              <dt className="text-sm text-sky-200">{m.name}</dt>
-              <dd className="font-display text-3xl font-bold">{formatMeasurement(m.value,m.unit,m.decimals)}</dd>
-            </div>)}
-          </dl>}
+          <PlayerCard athlete={a} metrics={best} rankBadge={rankBadge} />
         </div>
       </header>
-
-      <Section className="!pt-10">
-        <div className="grid gap-12 lg:grid-cols-[22rem_1fr]">
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <PlayerCard athlete={a} metrics={best} rankBadge={rankBadge} />
-            <p className="mt-4 text-center text-xs text-white/40">Downloadable player cards are planned for NEXT GEN+.</p>
-          </div>
-
-          <div className="min-w-0 space-y-12">
+      <Section className="!pt-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <section aria-labelledby="measurables">
               <h2 id="measurables" className="display-xl mb-5 text-4xl">Profile</h2>
-              <dl className="grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] sm:grid-cols-3">
+              <dl className="grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] grid-cols-2 sm:grid-cols-3 lg:grid-cols-2">
                 {facts.map((f) => (<div key={f.label} className="bg-[#151515] p-4"><dt className="text-xs uppercase tracking-wider text-white/45">{f.label}</dt><dd className="mt-1 font-display text-2xl font-bold">{f.value}</dd></div>))}
               </dl>
               <p className="mt-3 flex items-start gap-2 text-xs text-white/45"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" />Self-reported measurements are not verified results. Only combine results verified by 22 NEXT GEN staff are labelled verified.</p>
               {a.bio ? <p className="prose-ng mt-6 whitespace-pre-line">{a.bio}</p> : null}
             </section>
 
+          </div>
+          <div className="min-w-0 space-y-12">
             <section aria-labelledby="combine">
-              <h2 id="combine" className="display-xl mb-5 flex items-center gap-3 text-4xl"><Trophy className="size-7 text-brand" /> Verified combine results</h2>
+              <h2 id="combine" className="scroll-mt-24 display-xl mb-5 flex items-center gap-3 text-4xl"><Trophy className="size-7 text-brand" /> Verified combine results</h2>
               {groups.length ? (
                 <div className="space-y-5">
                   {groups.map(g => <AttemptHistory key={g[0].test.slug} results={g} />)}

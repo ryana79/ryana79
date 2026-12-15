@@ -86,7 +86,7 @@ export default async function CombineResultsPage({ searchParams }: { searchParam
 
             {board && board.entries.length ? (
               <>
-              <ul aria-label={active.name} className="grid gap-2 md:hidden">
+              <ul aria-label={active.name} className="result-rows grid gap-2 md:hidden">
                 {board.entries.map(e => (
                   <li key={e.resultId} className="card-surface overflow-hidden">
                     <Link href={`/athletes/${e.athleteSlug}`} className="flex items-center gap-3 p-3 active:bg-blue-500/15">
@@ -107,7 +107,7 @@ export default async function CombineResultsPage({ searchParams }: { searchParam
                   <thead className="border-b border-white/[0.08] text-left text-xs uppercase tracking-wider text-slate-300">
                     <tr><th scope="col" className="w-16 px-4 py-3">Rank</th><th scope="col" className="px-4 py-3">Athlete</th><th scope="col" className="w-20 px-4 py-3">Class</th><th scope="col" className="w-16 px-4 py-3">Pos</th><th scope="col" className="px-4 py-3">Team</th><th scope="col" className="px-4 py-3">Event</th><th scope="col" className="w-24 px-4 py-3 text-right">Result</th></tr>
                   </thead>
-                  <tbody>
+                  <tbody className="result-rows">
                     {board.entries.map((e) => (
                       <tr key={e.resultId} className="border-b border-white/[0.04] transition even:bg-blue-400/[0.04] hover:bg-blue-400/10">
                         <td className="px-4 py-3 font-display text-2xl font-bold text-sky-300">{e.rank}</td>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-display font-bold uppercase tracking-[0.12em] transition duration-200 focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-50 motion-safe:active:translate-y-px";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-display font-bold uppercase tracking-[0.12em] transition duration-200 focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[.97] active:duration-100";
 const variants = {
   primary: "bg-[#0866ec] text-white hover:bg-[#0558ca] shadow-[0_10px_30px_-12px_rgba(20,125,255,0.9)]",
   outline: "border border-white/25 bg-transparent text-white hover:border-white hover:bg-white/5",

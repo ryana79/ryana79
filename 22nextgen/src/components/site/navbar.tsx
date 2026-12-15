@@ -7,6 +7,7 @@ import { CalendarDays, ChevronDown, ChevronRight, House, Menu, Trophy, Users, X 
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ICED_OUT } from "@/lib/events/iced-out";
 import { NAV } from "@/lib/site";
+import { ShareProfile } from "./share-profile";
 import { Wordmark } from "./logo";
 import { ButtonLink } from "./btn";
 
@@ -44,6 +45,7 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
             </SheetTrigger>
           </nav>
           <div className="flex items-center gap-2">
+            {path.startsWith("/athletes/") && <ShareProfile compact />}
             <ButtonLink href={signedIn ? "/dashboard" : "/login"} variant="ghost" className="px-3">{signedIn ? "Dashboard" : "Log in"}</ButtonLink>
             <ButtonLink href={ICED_OUT.signupUrl} external className="hidden lg:flex">Register</ButtonLink>
           </div>
