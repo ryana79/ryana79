@@ -155,7 +155,7 @@ export async function getAthleteBySlug(slug: string) {
     if (error) throw error;
     if (!athlete) return null;
     const [results, participation] = await Promise.all([
-      supabase.from("combine_results").select(RESULT_SELECT).eq("athlete_id", athlete.id).order("tested_on", { ascending: false }),
+      supabase.from("combine_results").select(RESULT_SELECT).eq("athlete_id", athlete.id).eq("verification_status", "verified").eq("is_current", true).order("tested_on", { ascending: false }),
       supabase.from("event_participation").select("status, event:events(id, slug, title, event_date, status)").eq("athlete_id", athlete.id),
     ]);
     return {

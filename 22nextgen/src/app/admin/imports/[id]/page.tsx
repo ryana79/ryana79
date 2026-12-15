@@ -92,7 +92,7 @@ export default async function ImportDetailPage({ params, searchParams }: { param
           <div className="mt-4 flex flex-wrap gap-2">
             <a className={adminBtn.secondary} href={`/api/admin/imports/${id}/errors`}><Download className="size-4" />Download error &amp; skipped report</a>
             {!batch.raw_purged_at ? <ActionButton label="Purge raw data" action={purgeImportRaw.bind(null, id)} confirm={{ title: "Purge raw data?", description: "Deletes the original spreadsheet cells and private fields staged for this import. The summary and audit history remain.", confirmLabel: "Purge" }} /> : null}
-            <Link href={kind === "athletes" ? "/admin/athletes?status=draft" : "/admin/results"} className={adminBtn.secondary}>{kind === "athletes" ? "Review imported athletes" : "Review & verify results"}</Link>
+            <Link href={kind === "athletes" ? "/admin/athletes?status=draft" : `/admin/results?batch=${id}`} className={adminBtn.secondary}>{kind === "athletes" ? "Review imported athletes" : "Review & verify results"}</Link>
           </div>
         </Panel>
       ) : null}

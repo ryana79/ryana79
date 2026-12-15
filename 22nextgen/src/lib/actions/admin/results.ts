@@ -129,3 +129,22 @@ export async function setTestTypeActive(id: string, active: boolean): Promise<Ac
     return guardError("results", e);
   }
 }
+
+/** Keep verification scoped to the reviewed sheet, even if the event has other pending results. */
+export async function verifyImportResults(batchId: string): Promise<ActionResult> {
+  try {
+    const { supabase } = await assertCapability("results.verify");
+    if (!/^[0-9a-f-]{36}$/i.test(batchId)) return fail("Choose an import.");
+    const { data: batch } = await supabase.from("import_batches").select("event_id")
+      .eq("id", batchId).eq("status", "applied").maybeSingle();
+    if (!batch?.event_id) return fail("Choose an applied event import.");
+    const { error } = await supabase.from("combine_results").update({ verification_status: "verified" })
+      .eq("import_batch_id", batchId).eq("event_id", batch.event_id)
+      .eq("is_current", true).eq("verification_status", "unverified");
+    if (error) return dbError("results", error, "result");
+    revalidatePublic("/combine-results", "/athletes");
+    return okay();
+  } catch (e) {
+    return guardError("results", e);
+  }
+}
