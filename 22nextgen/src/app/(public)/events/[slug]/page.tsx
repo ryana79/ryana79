@@ -18,8 +18,10 @@ import { socialDefaults } from "@/lib/share";
 import { mediaUrl } from "@/lib/media";
 import { MediaGallery } from "@/components/site/media-gallery";
 import { TurkeyBowlPage } from "@/components/site/turkey-bowl";
+import { NjLovesBallPage } from "@/components/site/nj-loves-ball";
 import { CalendarEventPage } from "@/components/site/event-calendar";
 import { TURKEY_BOWL_COPY, TURKEY_BOWL_SLUG, asPublicTurkeyBowl } from "@/lib/events/turkey-bowl";
+import { NJ_LOVES_BALL_COPY, NJ_LOVES_BALL_SLUG, asPublicNjLovesBall } from "@/lib/events/nj-loves-ball";
 import { calendarEvent } from "@/lib/events/calendar-2027";
 
 export const revalidate = 60;
@@ -53,6 +55,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       twitter: { card: "summary_large_image", title: TURKEY_BOWL_COPY.title, description, images: image ? [image] : socialDefaults.images },
     };
   }
+  if (slug === NJ_LOVES_BALL_SLUG) {
+    const data = await getEventBySlug(slug);
+    const event = asPublicNjLovesBall(data?.event);
+    const image = mediaUrl(event.hero_image_path ?? event.card_image_path);
+    const description = NJ_LOVES_BALL_COPY.summary;
+    return {
+      title: NJ_LOVES_BALL_COPY.title,
+      description,
+      alternates: { canonical: `/events/${NJ_LOVES_BALL_SLUG}` },
+      openGraph: { ...socialDefaults, title: `${NJ_LOVES_BALL_COPY.brand} | ${NJ_LOVES_BALL_COPY.tagline}`, description, type: "website", url: `/events/${NJ_LOVES_BALL_SLUG}`, images: image ? [{ url: image }] : socialDefaults.images },
+      twitter: { card: "summary_large_image", title: NJ_LOVES_BALL_COPY.brand, description, images: image ? [image] : socialDefaults.images },
+    };
+  }
   const data = await getEventBySlug(slug);
   if (!data) return { title: "Event not found", robots: { index: false } };
   const { event: e } = data;
@@ -74,6 +89,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   if (slug === TURKEY_BOWL_SLUG) {
     const data = await getEventBySlug(slug);
     return <TurkeyBowlPage event={asPublicTurkeyBowl(data?.event)} />;
+  }
+  if (slug === NJ_LOVES_BALL_SLUG) {
+    const data = await getEventBySlug(slug);
+    return <NjLovesBallPage event={asPublicNjLovesBall(data?.event)} />;
   }
   const data = await getEventBySlug(slug);
   if (!data) notFound();

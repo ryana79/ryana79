@@ -2,6 +2,7 @@ import { calendarEvent } from "@/lib/events/calendar-2027";
 import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
 import { ICED_OUT as program } from "@/lib/events/iced-out";
+import { NJ_LOVES_BALL_SLUG } from "@/lib/events/nj-loves-ball";
 import { dateParts } from "@/lib/format";
 import type { EventRow } from "@/lib/types";
 import { Btn, ButtonLink } from "./btn";
@@ -52,7 +53,7 @@ export function FamilyEvents({ events }: { events: EventRow[] }) {
                 </div>
                 <div className="flex-1 border-l border-white/15 pl-4 sm:pl-8">
                   <h3 className="font-display text-xl font-bold uppercase leading-tight group-hover:text-sky-300 sm:text-3xl">{event.title}</h3>
-                  <p className="mt-1 text-sm text-white/70">{entry?.endDate ? entry.dateLabel : event.event_date?.slice(0, 4)} · {event.registration_status === "coming_soon" ? "Registration coming soon" : "View details"}</p>
+                  <p className="mt-1 text-sm text-white/70">{entry?.endDate ? entry.dateLabel : event.event_date?.slice(0, 4)} · {event.slug === NJ_LOVES_BALL_SLUG ? "Register interest" : event.registration_status === "coming_soon" ? "Registration coming soon" : "View details"}</p>
                 </div>
                 <ArrowUpRight className="mr-2 size-5 shrink-0 text-sky-300" aria-hidden />
               </Link>
@@ -87,6 +88,7 @@ const questions = [
   ["How much does it cost?", <>Offense or defense costs ${program.singlePrice} for eight weeks. Both together cost ${program.bundlePrice}.</>],
   ["Where and when is training?", <>{program.dates} at {program.venue}, {program.address}. Sessions last 75 minutes.</>],
   ["Can my child play both days?", <>Yes. Select the program bundle on the <a href={program.signupUrl}>registration form</a> for Saturday offense and Sunday defense.</>],
+  ["What is NJ Loves Ball?", <>A Presidents’ Day football showcase on February 15, 2027 for grades 2–12. See divisions, schedule, and registration interest on the <Link href="/events/nj-loves-ball">NJ Loves Ball</Link> page.</>],
   ["Where can I find Turkey Bowl results?", <>Open the <Link href="/events/turkey-bowl">Turkey Bowl</Link> event page or <Link href="/combine-results">combine results</Link>, then search by athlete name. Only verified results for public profiles appear.</>],
   ["How does a profile become public?", <>A parent or guardian must give consent and 22 NEXT GEN staff must approve the profile. Creating an account does not publish a profile.</>],
   ["How do I reach the team?", <>Send a message through our <Link href="/contact">contact form</Link>. Please leave out children’s personal details.</>],
