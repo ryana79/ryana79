@@ -1,9 +1,12 @@
 import { z } from "zod";
 import { CALENDAR_2027_SLUGS } from "@/lib/events/calendar-2027";
+import { NJ_LOVES_BALL_SLUG } from "@/lib/events/nj-loves-ball";
 
 const trimmed = (max: number) => z.string().trim().max(max);
 
 export const GRADE_BANDS = ["3rd-6th grade", "7th-9th grade", "Other"] as const;
+
+const ALLOWED_EVENT_LEAD_SLUGS = new Set([...CALENDAR_2027_SLUGS, NJ_LOVES_BALL_SLUG]);
 
 export const eventLeadSchema = z.object({
   name: trimmed(160).min(1, "Enter the parent or guardian name."),
@@ -15,7 +18,7 @@ export const eventLeadSchema = z.object({
   website: z.string().max(0).optional().or(z.literal("")),
 }).superRefine((value, ctx) => {
   const unique = [...new Set(value.events)];
-  if (unique.length !== value.events.length || unique.some((slug) => !CALENDAR_2027_SLUGS.has(slug))) {
+  if (unique.length !== value.events.length || unique.some((slug) => !ALLOWED_EVENT_LEAD_SLUGS.has(slug))) {
     ctx.addIssue({ code: "custom", path: ["events"], message: "Choose an event from the 2027 calendar." });
   }
 });

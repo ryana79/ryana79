@@ -8,6 +8,7 @@ import { icedOutShareImage, socialDefaults } from "@/lib/share";
 import { BRAND } from "@/lib/site";
 import { ICED_OUT } from "@/lib/events/iced-out";
 import { mergeCalendarEvents } from "@/lib/events/calendar-2027";
+import { mergeNjLovesBall } from "@/lib/events/nj-loves-ball";
 
 export const revalidate = 60;
 
@@ -32,7 +33,7 @@ export default async function HomePage() {
     cfg.events.enabled ? getUpcomingEvents(4) : Promise.resolve([]),
     cfg.sponsors.enabled ? getSponsors() : Promise.resolve([]),
   ]);
-  const upcoming = (cfg.event_promo.enabled ? mergeCalendarEvents(events) : events).slice(0, 4);
+  const upcoming = (cfg.event_promo.enabled ? mergeCalendarEvents(mergeNjLovesBall(events)) : mergeNjLovesBall(events)).slice(0, 4);
 
   return (
     <>

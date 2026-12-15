@@ -3,11 +3,16 @@ import { requireCapability } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AdminPageHeader, DataTable, Pagination, StatusBadge, adminBtn, parsePage } from "@/components/admin/ui";
 import { CALENDAR_2027 } from "@/lib/events/calendar-2027";
+import { NJ_LOVES_BALL_COPY, NJ_LOVES_BALL_SLUG } from "@/lib/events/nj-loves-ball";
 import { formatPublishedDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 25;
 const PERMISSIONS = ["unknown", "opted_in", "opted_out"] as const;
+const LEAD_EVENTS = [
+  { slug: NJ_LOVES_BALL_SLUG, title: NJ_LOVES_BALL_COPY.title },
+  ...CALENDAR_2027,
+] as const;
 
 type Search = { page?: string; event?: string; source?: string; permission?: string; marketing?: string };
 
@@ -15,7 +20,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   await requireCapability("registrations.view");
   const sp = await searchParams;
   const page = parsePage(sp.page);
-  const event = CALENDAR_2027.some((item) => item.slug === sp.event) ? sp.event : undefined;
+  const event = LEAD_EVENTS.some((item) => item.slug === sp.event) ? sp.event : undefined;
   const permission = PERMISSIONS.includes(sp.permission as (typeof PERMISSIONS)[number]) ? sp.permission : undefined;
   const source = sp.source?.trim().slice(0, 80) || undefined;
   const supabase = await createClient();
@@ -48,7 +53,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
         <label className="text-sm">Event interest
           <select name="event" defaultValue={event ?? ""} className="field mt-1">
             <option value="">All events</option>
-            {CALENDAR_2027.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
+            {LEAD_EVENTS.map((item) => <option key={item.slug} value={item.slug}>{item.title}</option>)}
           </select>
         </label>
         <label className="text-sm">Source

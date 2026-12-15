@@ -7,11 +7,17 @@ import { z } from "zod";
 import { CheckCircle2, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { CALENDAR_2027 } from "@/lib/events/calendar-2027";
+import { NJ_LOVES_BALL_COPY, NJ_LOVES_BALL_SLUG } from "@/lib/events/nj-loves-ball";
 import { GRADE_BANDS, eventLeadSchema, type EventLeadInput } from "@/lib/validation/leads";
 import { submitEventLead } from "@/lib/actions/event-leads";
 import { Field } from "@/components/forms/field";
 import { btnClass } from "./btn";
 import { cn } from "@/lib/utils";
+
+const UPDATE_EVENTS = [
+  { slug: NJ_LOVES_BALL_SLUG, title: NJ_LOVES_BALL_COPY.title, dateLabel: NJ_LOVES_BALL_COPY.dateLabel },
+  ...CALENDAR_2027,
+] as const;
 
 export function EventUpdatesButton({ slug, className, size = "md" }: { slug: string; className?: string; size?: "sm" | "md" | "lg" }) {
   const [open, setOpen] = useState(false);
@@ -81,7 +87,7 @@ function EventUpdatesDialog({ slug, onClose }: { slug: string; onClose: () => vo
             <fieldset>
               <legend className="text-sm font-medium text-white/85">Events <span className="text-brand">*</span></legend>
               <div className="mt-2 space-y-2">
-                {CALENDAR_2027.map((event) => (
+                {UPDATE_EVENTS.map((event) => (
                   <label key={event.slug} className="flex items-start gap-3 rounded-lg border border-white/10 px-3 py-2.5 text-sm">
                     <input type="checkbox" value={event.slug} className="mt-0.5 size-4 accent-[#147dff]" {...register("events")} />
                     <span><span className="font-medium">{event.title}</span><span className="mt-0.5 block text-xs text-white/45">{event.dateLabel}</span></span>
