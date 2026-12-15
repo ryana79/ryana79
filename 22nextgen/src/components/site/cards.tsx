@@ -1,5 +1,6 @@
+import { QuickView } from "./quick-view";
 import Link from "next/link";
-import { ArrowUpRight, Calendar, MapPin, Users } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Calendar, MapPin, Users } from "lucide-react";
 import type { ArticleRow, AthleteRow, EventRow, SponsorRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { MediaImage } from "./media";
@@ -98,13 +99,13 @@ export function AthleteCard({
 }) {
   const name = athleteName(athlete);
   return (
-    <article className="card-surface card-hover group relative flex flex-col overflow-hidden">
+    <article className="athlete-card card-surface group relative flex flex-col overflow-hidden">
       <Link href={`/athletes/${athlete.slug}`} className="absolute inset-0 z-10" aria-label={`View ${name}'s profile`} />
       <div className="relative flex min-h-56 items-end overflow-hidden max-sm:aspect-[4/5] sm:min-h-80">
         <div className="absolute inset-0">
-          <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="max-sm:object-top transition duration-700 motion-safe:group-hover:scale-105" placeholderLabel="Athlete photo placeholder" />
+          <MediaImage path={athlete.profile_image_path} alt={`${name}`} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="max-sm:object-top athlete-photo" placeholderLabel="Athlete photo placeholder" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#151515] via-[#151515]/50 to-transparent" aria-hidden />
+        <div className="absolute inset-0 bg-linear-to-t from-[#041021] via-[#041021]/45 to-transparent" aria-hidden />
         {rankBadge ? (
           <div className="absolute left-3 top-3 z-[1]">
             <Badge className="border-brand/50 bg-brand text-[#04101f] shadow-[0_8px_24px_-12px_rgba(20,125,255,0.9)]">{rankBadge.label}</Badge>
@@ -114,23 +115,27 @@ export function AthleteCard({
           <div className="flex flex-wrap items-center gap-1.5">
             {athlete.primary_position ? <Badge>{athlete.primary_position}</Badge> : null}
             {athlete.graduation_year ? <Badge tone="neutral">Class of {athlete.graduation_year}</Badge> : null}
+            {metrics.length > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-[#062541] px-2 py-1 text-xs font-semibold text-sky-200"><BadgeCheck aria-hidden className="size-4" />Verified results</span>}
           </div>
-          <h3 className="mt-2 font-display text-3xl font-extrabold uppercase leading-none">{name}</h3>
+          <h3 className="mt-2 font-display text-3xl text-white drop-shadow-md font-extrabold uppercase leading-none">{name}</h3>
           <p className="mt-1 text-sm text-white/90">{[athlete.team, athlete.region].filter(Boolean).join(" · ") || "22 NEXT GEN athlete"}</p>
         </div>
       </div>
       {metrics.length ? (
         <dl className="grid grid-flow-col auto-cols-fr gap-px border-t border-white/[0.06] bg-white/[0.06]">
           {metrics.slice(0, 2).map((m) => (
-            <div key={m.slug} className="bg-[#151515] px-4 py-3">
-              <dt className="text-[11px] uppercase tracking-wider text-white/75">{m.name}</dt>
+            <div key={m.slug} className="bg-[#09182a] px-3 py-3">
+              <dt className="text-[11px] uppercase tracking-wider text-sky-100/80">{m.name}</dt>
               <dd className="font-display text-xl font-bold">{formatMeasurement(m.value, m.unit, m.decimals)}</dd>
             </div>
           ))}
         </dl>
       ) : null}
-      <div className="flex items-center justify-between border-t border-white/[0.06] px-4 py-3 text-sm font-semibold text-brand">
-        View Profile <ArrowUpRight className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      <div className="mt-auto flex flex-wrap items-center justify-between border-t border-white/10 bg-[#071425] px-2 py-1">
+        <QuickView name={name} href={`/athletes/${athlete.slug}`} photo={athlete.profile_image_path}
+          detail={[athlete.primary_position, athlete.graduation_year && `Class of ${athlete.graduation_year}`, athlete.team].filter(Boolean).join(" · ")}
+          metrics={metrics.slice(0, 4)} rank={rankBadge?.label} />
+        <span className="inline-flex items-center gap-1 px-2 text-sm font-semibold text-white">Profile <ArrowUpRight className="size-4 text-sky-300" /></span>
       </div>
     </article>
   );

@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Share2 } from "lucide-react";
+import { Check, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import { Btn } from "./btn";
 
-export function ShareProfile() {
-  const [status, setStatus] = useState("");
+export function ShareProfile({ compact = false, card = false }: { compact?: boolean; card?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const label = card ? "Share player card" : "Share profile";
   async function share() {
-    const url = location.origin + location.pathname;
-    setStatus("");
+    const url = location.origin + location.pathname + (card ? "#player-card" : "");
     if (navigator.share) {
       try {
         await navigator.share({ title: document.title, url });
@@ -19,15 +20,18 @@ export function ShareProfile() {
     }
     try {
       await navigator.clipboard.writeText(url);
-      setStatus("Profile link copied");
+      setCopied(true);
+      toast.success(card ? "Player card link copied" : "Profile link copied");
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setStatus(url);
+      toast("Copy this link", { description: <span className="select-all break-all">{url}</span>, duration: 15000 });
     }
   }
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3">
-      <Btn onClick={share} variant="outline"><Share2 className="size-4" />Share profile</Btn>
-      <span role="status" className="select-all text-sm break-all text-sky-200">{status}</span>
-    </div>
+    <Btn onClick={share} aria-label={label} variant={compact ? "dark" : "outline"}
+      className={compact ? "size-11 p-0 lg:hidden" : "px-4"}>
+      {copied ? <Check className="size-4 text-emerald-300" /> : <Share2 className="size-4" />}
+      {!compact && label}
+    </Btn>
   );
 }

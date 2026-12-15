@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${inter.variable} dark`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${barlow.variable} ${inter.variable} dark`}>
       <body className="min-h-dvh bg-background font-sans text-foreground">
         {children}
         <Toaster position="top-right" richColors closeButton />
