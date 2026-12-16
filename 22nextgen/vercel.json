@@ -1,5 +1,10 @@
 {
   "ignoreCommand": "[ ! -f package.json ]",
   "installCommand": "env -u NPM_CONFIG_CACHE_DIR -u npm_config_cache_dir npm install",
-  "buildCommand": "env -u NPM_CONFIG_CACHE_DIR -u npm_config_cache_dir npm run build"
+  "buildCommand": "env -u NPM_CONFIG_CACHE_DIR -u npm_config_cache_dir npm run build",
+  "git": {
+    "deploymentEnabled": {
+      "output": false
+    }
+  }
 }
