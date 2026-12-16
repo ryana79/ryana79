@@ -27,7 +27,8 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader title="Analytics" description="Operational counts from your own database. These are real records, not estimates." />
-      <Notice tone={ga ? "green" : "amber"} title={ga ? "Google Analytics 4 is configured" : "Google Analytics 4 is not configured"}>{ga ? "Traffic reports (page views, sources, devices) live in your GA4 property. Visitors are measured only after they accept analytics cookies." : "Set NEXT_PUBLIC_GA_MEASUREMENT_ID to enable traffic analytics. No traffic numbers are shown here until then."}</Notice>
+      <Notice tone="green" title="Page views: Vercel Web Analytics">Anonymous visitors and page views are in the Vercel project → Analytics tab (Hobby free tier). Enable it once in that dashboard if you have not already.</Notice>
+      <Notice tone={ga ? "green" : "amber"} title={ga ? "Google Analytics 4 is configured" : "Google Analytics 4 is not configured"}>{ga ? "Extra traffic detail (sources, devices) lives in your GA4 property. Visitors are measured only after they accept analytics cookies." : "Optional: set NEXT_PUBLIC_GA_MEASUREMENT_ID for GA4. Page views already flow through Vercel Web Analytics without it."}</Notice>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Athletes" value={a.length} />
         <StatCard label="Public profiles" value={a.filter((x) => x.public_visibility).length} />

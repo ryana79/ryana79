@@ -112,9 +112,9 @@ If a preview still fires for `output`, in the Vercel project: **Settings → Git
 
 ### Analytics (free)
 
+- **Page views (Vercel Web Analytics):** `@vercel/analytics` is in the root layout. After deploy, open the Vercel project → **Analytics** and click **Enable** once if prompted. Dashboard: [vercel.com/ryana79s-projects/22nextgen/analytics](https://vercel.com/ryana79s-projects/22nextgen/analytics) (Hobby: 50k events/mo).
 - **In-app ops dashboard:** `/admin/analytics` (requires an admin with `analytics.view`). Counts athletes, registrations, inquiries, etc. from the database — not anonymous page views.
-- **Visitor traffic (already wired):** Google Analytics 4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`. Loads only after the public consent banner. Dashboard: [Google Analytics](https://analytics.google.com/). Leave the env blank to keep GA off.
-- **Vercel Web Analytics (optional, Hobby-free):** not installed yet (`@vercel/analytics` is absent). To enable later: Vercel project → **Analytics → Enable**, add the package, redeploy. Dashboard: Vercel project → **Analytics**.
+- **Optional GA4:** `NEXT_PUBLIC_GA_MEASUREMENT_ID` — consent-gated; dashboard at [analytics.google.com](https://analytics.google.com/). Leave blank to keep GA off.
 
 ## Security notes
 
