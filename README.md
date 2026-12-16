@@ -60,6 +60,7 @@ A user-level scheduler, virtual memory manager and file system written in C. The
   <img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=ryana79&amp;theme=tokyonight" width="100%" alt="GitHub contributions over the last year" />
 </p>
 
+<!-- `output` is an orphan Pages branch for these SVGs only — not the 22nextgen app. Vercel must not treat it as a preview (see .github/workflows/snake.yml). -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ryana79/ryana79/output/github-contribution-grid-snake-dark.svg" />
   <img src="https://raw.githubusercontent.com/ryana79/ryana79/output/github-contribution-grid-snake.svg" alt="Animated contribution history" width="100%" />

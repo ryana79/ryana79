@@ -104,6 +104,18 @@ How the webhook behaves: the request body is never trusted. Only numeric form an
 3. Deploy. Set `NEXT_PUBLIC_SITE_URL` to the final domain so canonical URLs, the sitemap and structured data are correct.
 4. Add the Jotform webhook URL (above) using the production domain.
 
+#### Branch `output` (do not deploy)
+
+`output` is an orphan GitHub Pages artifact branch used only for the profile contribution-snake SVGs (see `.github/workflows/snake.yml`). It is not app source and does not contain the real `22nextgen` Next.js tree. The snake workflow publishes a tiny `22nextgen/vercel.json` stub on that branch so Vercel does not fail with a missing Root Directory; `git.deploymentEnabled.output` is also `false` in this app’s `vercel.json`.
+
+If a preview still fires for `output`, in the Vercel project: **Settings → Git** and disable deployments for branch `output` (or limit Preview to branches other than `output`). Do not point production at `output`.
+
+### Analytics (free)
+
+- **In-app ops dashboard:** `/admin/analytics` (requires an admin with `analytics.view`). Counts athletes, registrations, inquiries, etc. from the database — not anonymous page views.
+- **Visitor traffic (already wired):** Google Analytics 4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`. Loads only after the public consent banner. Dashboard: [Google Analytics](https://analytics.google.com/). Leave the env blank to keep GA off.
+- **Vercel Web Analytics (optional, Hobby-free):** not installed yet (`@vercel/analytics` is absent). To enable later: Vercel project → **Analytics → Enable**, add the package, redeploy. Dashboard: Vercel project → **Analytics**.
+
 ## Security notes
 
 - Row Level Security is enabled on every table with default deny; server actions additionally check roles (defence in depth). Roles: Owner, Admin, Editor, Coach (Parent is reserved for a future dashboard).
