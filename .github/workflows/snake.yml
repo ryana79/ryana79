@@ -24,6 +24,25 @@ jobs:
             dist/github-contribution-grid-snake.svg
             dist/github-contribution-grid-snake-dark.svg?palette=github-dark
 
+      # The Vercel project Root Directory is `22nextgen`. The `output` branch is an
+      # orphan Pages artifact tree (snake SVGs only). Without a stub, every snake
+      # push fails with: Root Directory "22nextgen" does not exist.
+      # Keep only deploy-skip config here — not the Next.js app.
+      - name: Stub Vercel skip config on output branch
+        run: |
+          mkdir -p dist/22nextgen
+          cat > dist/22nextgen/vercel.json <<'EOF'
+          {
+            "$schema": "https://openapi.vercel.sh/vercel.json",
+            "ignoreCommand": "[ ! -f package.json ]",
+            "git": {
+              "deploymentEnabled": {
+                "output": false
+              }
+            }
+          }
+          EOF
+
       - name: Push SVGs to output branch
         uses: crazy-max/ghaction-github-pages@v4
         with:
