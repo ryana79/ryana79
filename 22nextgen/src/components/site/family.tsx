@@ -53,7 +53,7 @@ export function FamilyEvents({ events }: { events: EventRow[] }) {
                 </div>
                 <div className="flex-1 border-l border-white/15 pl-4 sm:pl-8">
                   <h3 className="font-display text-xl font-bold uppercase leading-tight group-hover:text-sky-300 sm:text-3xl">{event.title}</h3>
-                  <p className="mt-1 text-sm text-white/70">{entry?.endDate ? entry.dateLabel : event.event_date?.slice(0, 4)} · {event.slug === NJ_LOVES_BALL_SLUG ? "Register interest" : event.registration_status === "coming_soon" ? "Registration coming soon" : "View details"}</p>
+                  <p className="mt-1 text-sm text-white/70">{entry?.endDate ? entry.dateLabel : event.event_date?.slice(0, 4)} · {event.slug === NJ_LOVES_BALL_SLUG ? "Registration & pricing" : event.registration_status === "coming_soon" ? "Registration coming soon" : "View details"}</p>
                 </div>
                 <ArrowUpRight className="mr-2 size-5 shrink-0 text-sky-300" aria-hidden />
               </Link>

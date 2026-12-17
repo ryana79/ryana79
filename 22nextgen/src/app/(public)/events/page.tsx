@@ -70,7 +70,7 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
                   <strong className="font-display text-2xl uppercase">{NJ_LOVES_BALL_COPY.brand}</strong>
                   <p className="mt-1 text-sm text-white/80">{NJ_LOVES_BALL_COPY.dateLabel} · {NJ_LOVES_BALL_COPY.locationLabel} · {NJ_LOVES_BALL_COPY.gradesLabel}</p>
                 </div>
-                <span className="font-semibold text-rose-300">Register interest →</span>
+                <span className="font-semibold text-rose-300">Registration &amp; pricing →</span>
               </Link>
               <Link href="/#iced-out-schedule" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-300/25 bg-blue-950/50 p-4 hover:border-sky-300">
                 <div><strong className="font-display text-2xl uppercase">ICED OUT · Football training</strong>

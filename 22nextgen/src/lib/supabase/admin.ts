@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { serverSecrets, supabasePublicConfig } from "@/lib/env";
 
 /**
- * Service-role client: bypasses RLS. Use ONLY for: Jotform webhook ingestion, first-owner bootstrap,
+ * Service-role client: bypasses RLS. Use ONLY for: Jotform webhook ingestion, NJ Loves Ball checkout, first-owner bootstrap,
  * role management after an owner check, and account-admin tasks. Never import into client code.
  */
 export function createServiceClient() {
