@@ -25,7 +25,8 @@ export default async function RegistrationsPage({ searchParams }: { searchParams
   const exportHref = `/api/admin/export/registrations${sp.event ? `?event=${encodeURIComponent(sp.event)}` : ""}`;
   return (
     <div className="space-y-4">
-      <AdminPageHeader title="Registrations" description="Registrations arrive from Jotform webhooks. Contact details are private to admins." actions={<a href={exportHref} className={adminBtn.secondary}><Download className="size-4" />Export CSV</a>} />
+      <AdminPageHeader title="Registrations" description="Jotform registrations. Contact details are private to admins." actions={<a href={exportHref} className={adminBtn.secondary}><Download className="size-4" />Export CSV</a>} />
+      <Link className={adminBtn.secondary} href="/admin/registrations/nj-loves-ball">NJ Loves Ball · Payments &amp; roster</Link>
       {pending ? <Notice tone="amber" title={`${pending} registration(s) need review`}>Link each to an existing athlete or create a draft athlete. Nothing is matched automatically.</Notice> : null}
       <form action="/admin/registrations" className="flex flex-wrap gap-2">
         <select name="event" defaultValue={sp.event ?? ""} aria-label="Event" className="field h-10 w-auto max-w-64"><option value="">All events</option>{(events.data ?? []).map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</select>

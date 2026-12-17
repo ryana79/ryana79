@@ -1,195 +1,138 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { CheckCircle2, Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import { Field } from "@/components/forms/field";
-import { Btn } from "@/components/site/btn";
-import { submitInquiry } from "@/lib/actions/public-forms";
-import { trackEvent } from "@/lib/analytics";
-import {
-  NJ_LOVES_BALL_DIVISIONS,
-  NJ_LOVES_BALL_SLUG,
-  type NjLovesBallDivisionId,
-  divisionById,
-} from "@/lib/events/nj-loves-ball";
+import { useEffect, useState, type FormEvent } from "react";
+import { CheckCircle2, LockKeyhole } from "lucide-react";
+import { sizes, positions, registration, type Availability } from "@/lib/events/njb-form";
+import { NJ_LOVES_BALL_SLUG } from "@/lib/events/nj-loves-ball";
+import { EventUpdatesButton } from "./event-updates";
+import { btnClass } from "./btn";
 
-const schema = z.object({
-  name: z.string().trim().min(1, "Enter the parent or guardian name.").max(160),
-  email: z.string().trim().email("Enter a valid email address.").max(254),
-  town: z.string().trim().max(120).optional().or(z.literal("")),
-  division: z.enum(["youth", "middle", "high"], { error: "Choose a division." }),
-  grade: z.string().trim().max(40).optional().or(z.literal("")),
-  website: z.string().max(0).optional().or(z.literal("")),
-});
+export function NjLovesBallRegister() {
+  const [info, setInfo] = useState<Availability | null>();
+  const [status, setStatus] = useState("");
+  const [selected, select] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [refresh, reload] = useState(0);
+  const [offline, setOffline] = useState(false);
 
-type FormValues = z.infer<typeof schema>;
-
-const GRADES_BY_DIVISION: Record<NjLovesBallDivisionId, number[]> = {
-  youth: [2, 3, 4, 5],
-  middle: [6, 7, 8],
-  high: [9, 10, 11, 12],
-};
-
-export function NjLovesBallRegister({ initialDivision }: { initialDivision?: NjLovesBallDivisionId }) {
-  const [pending, start] = useTransition();
-  const [done, setDone] = useState<{ division: string; checkIn: string } | null>(null);
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setError,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      name: "",
-      email: "",
-      town: "",
-      division: initialDivision ?? "youth",
-      grade: "",
-      website: "",
-    },
-  });
-
-  const selected = watch("division");
-  const grades = useMemo(() => GRADES_BY_DIVISION[selected] ?? [], [selected]);
-  const division = divisionById(selected);
-
-  const onSubmit = (values: FormValues) =>
-    start(async () => {
-      const picked = divisionById(values.division);
-      if (!picked) {
-        setError("division", { message: "Choose a division." });
+  useEffect(() => {
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const hash = location.hash;
+    const id = hash.match(/^#paid=([a-f0-9-]{36})$/)?.[1];
+    async function update(attempt = 0) {
+      if (id) {
+        document.getElementById("register")?.scrollIntoView();
+        setStatus("Checking payment…");
+        try {
+          const response = await fetch("/api/njb/status",{method:"POST",body:id});
+          const result = await response.json();
+          if (stopped) return;
+          if (result.paid) {
+            setStatus(result.test ? "Test payment confirmed. No event spot booked." : "Payment confirmed. Your athlete is registered for NJ Loves Ball.");
+            return;
+          }
+        } catch { /* A webhook may still be in flight. */ }
+        if (stopped) return;
+        if (attempt < 15) timer = setTimeout(()=>update(attempt+1),2000);
+        else setStatus("Payment hasn’t been confirmed yet. Refresh to check again or contact the team before retrying.");
         return;
       }
-      if (values.grade) {
-        const gradeNum = Number(values.grade);
-        if (!GRADES_BY_DIVISION[values.division].includes(gradeNum)) {
-          setError("grade", { message: `Choose a grade in ${picked.grades}.` });
-          return;
-        }
+      if (hash === "#cancelled" && !attempt) {
+        document.getElementById("register")?.scrollIntoView();
+        setError("Checkout cancelled. Your temporary hold may take up to 35 minutes to expire.");
       }
-      const interest = `NJ Loves Ball · ${picked.name} (${picked.grades})`;
-      const message = [
-        `Event: NJ Loves Ball (/events/${NJ_LOVES_BALL_SLUG})`,
-        `Division intent: ${picked.name}`,
-        `Session: ${picked.session}`,
-        `Capacity target: ${picked.capacity}`,
-        values.grade ? `Athlete grade: ${values.grade}` : "Athlete grade: not provided",
-        values.town ? `Town: ${values.town}` : "Town: not provided",
-        "Request: notify when official registration / waitlist opens. No payment collected.",
-      ].join("\n");
+      try {
+        const response = await fetch("/api/njb",{cache:"no-store"});
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (stopped) return;
+        setInfo(data);
+        setOffline(false);
+        if (!data) return;
+      } catch {
+        if (stopped) return;
+        setOffline(true);
+      }
+      timer = setTimeout(()=>update(attempt+1),15000);
+    }
+    void update();
+    return () => { stopped=true; clearTimeout(timer); };
+  },[refresh]);
 
-      const res = await submitInquiry({
-        kind: "contact",
-        name: values.name,
-        email: values.email,
-        organization: values.town || "",
-        phone: "",
-        message,
-        interest,
-        website: values.website || "",
-      });
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      trackEvent("registration_click", {
-        event_slug: NJ_LOVES_BALL_SLUG,
-        event_type: "showcase",
-        location: "nj_loves_ball_interest",
-        division: values.division,
-      });
-      setDone({ division: picked.name, checkIn: picked.checkIn });
+  const group = info?.divisions.find(d=>d.division===selected);
+  const price = group?.early ? 65 : 79;
+
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!info || !group || busy || offline) return;
+    const values = new FormData(event.currentTarget);
+    const parsed = registration.safeParse({
+      ...Object.fromEntries(values), division:selected, grade:Number(values.get("grade")),
+      waiver:values.has("waiver"), media:values.has("media"), version:info.version, quote:price*100
     });
-
-  if (done) {
-    return (
-      <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-emerald-100 sm:p-6">
-        <CheckCircle2 className="mb-2 size-6 text-emerald-300" />
-        <p className="font-medium">You are on the {done.division} interest list.</p>
-        <p className="mt-2 text-sm text-emerald-100/85">
-          We will email the parent or guardian when official registration opens for that division, including capacity or waitlist status,
-          check-in around {done.checkIn}, waiver, and media consent steps.
-        </p>
-      </div>
-    );
+    if (!parsed.success) {
+      setError("Check the names, email and 10-digit phone number, then try again.");
+      return;
+    }
+    setError("");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/njb",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(parsed.data)});
+      if (response.ok) {
+        location.assign((await response.json()).url);
+        return;
+      }
+      if (response.status===409) {
+        setError("Check current pricing and availability. If you already started checkout, your spot may still be held.");
+        reload(n=>n+1);
+      } else throw new Error();
+    } catch {
+      setError("We couldn’t open checkout. Please try again shortly.");
+    }
+    setBusy(false);
   }
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-      <div className="hidden" aria-hidden="true">
-        <label>
-          Website
-          <input tabIndex={-1} autoComplete="off" {...register("website")} />
-        </label>
+  if (status) return <p role="status" className="flex items-center gap-3 text-lg font-semibold"><CheckCircle2 aria-hidden />{status}</p>;
+  if (!info) return <div className="flex flex-wrap items-center justify-between gap-4">
+    <p role="status" className="text-lg">{offline ? "Registration is temporarily unavailable." : info === undefined ? "Checking availability…" : "Registration opens soon. Get notified when it’s time to sign up."}</p>
+    <EventUpdatesButton slug={NJ_LOVES_BALL_SLUG} />
+  </div>;
+
+  return <form onSubmit={submit} className="space-y-6" key={info.version}>
+    {!info.live && <p className="font-semibold text-amber-300">Test checkout only · Use sample information. No real bookings.</p>}
+    <fieldset>
+      <legend className="mb-3 text-lg font-bold">Choose a division</legend>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {info.divisions.map(d=><label key={d.division} className="cursor-pointer rounded-xl border border-white/20 bg-slate-950 p-4 has-checked:border-sky-400 has-checked:bg-blue-950 has-disabled:opacity-60">
+          <input type="radio" className="mr-2 accent-sky-400" name="group" required checked={selected===d.division} disabled={!d.remaining} onChange={()=>select(d.division)} />
+          <strong>{d.name}</strong>
+          <span className="mt-1 block text-sm text-white/75">Grades {d.grades.join(", ")}</span>
+          <span className="mt-3 block font-semibold text-sky-200">{offline ? "Updating…" : !d.remaining ? "Full" : d.early ? d.early+" at $65" : "$79 per athlete"}</span>
+          <span className="text-sm">{!offline && d.remaining+" of 150 remaining"}</span>
+        </label>)}
       </div>
-
-      <fieldset>
-        <legend className="text-sm font-medium text-white/85">
-          Division <span className="text-[#fb7185]">*</span>
-        </legend>
-        <div className="mt-2 grid gap-2">
-          {NJ_LOVES_BALL_DIVISIONS.map((item) => (
-            <label
-              key={item.id}
-              className="flex cursor-pointer items-start gap-3 rounded-lg border border-white/12 px-3 py-2.5 text-sm has-[:checked]:border-[#e11d48]/55 has-[:checked]:bg-[#e11d48]/10"
-            >
-              <input type="radio" value={item.id} className="mt-1 size-4 accent-[#e11d48]" {...register("division")} />
-              <span>
-                <span className="font-semibold">{item.name}</span>
-                <span className="mt-0.5 block text-xs text-white/55">
-                  {item.grades} · {item.session} · {item.capacity} athlete capacity
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
-        {errors.division?.message ? (
-          <p role="alert" className="mt-1 text-xs text-red-300">
-            {errors.division.message}
-          </p>
-        ) : null}
-      </fieldset>
-
+    </fieldset>
+    {group && group.remaining>0 && <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Parent or guardian name" htmlFor="nlb-name" error={errors.name?.message} required>
-          <input id="nlb-name" autoComplete="name" className="field" {...register("name")} />
-        </Field>
-        <Field label="Parent or guardian email" htmlFor="nlb-email" error={errors.email?.message} required>
-          <input id="nlb-email" type="email" autoComplete="email" className="field" {...register("email")} />
-        </Field>
+        <label>Athlete’s full name<input required name="athlete" maxLength={100} autoComplete="off" className="field mt-1" /></label>
+        <label>Grade<select key={selected} name="grade" className="field mt-1" required defaultValue=""><option value="">Choose grade</option>{group.grades.map(g=><option key={g}>{g}</option>)}</select></label>
+        <label>Position<select name="position" className="field mt-1" required defaultValue=""><option value="">Choose position</option>{positions.map(p=><option key={p}>{p}</option>)}</select></label>
+        <label>Shirt size<select name="shirt" className="field mt-1" required defaultValue=""><option value="">Choose size</option>{sizes.map(s=><option key={s}>{s}</option>)}</select></label>
+        <label>Parent or guardian’s full name<input name="guardian" autoComplete="name" required maxLength={100} className="field mt-1" /></label>
+        <label>Parent email<input name="email" type="email" autoComplete="email" required maxLength={254} className="field mt-1" /></label>
+        <label>Parent phone<input name="phone" type="tel" autoComplete="tel" required maxLength={24} className="field mt-1" /></label>
       </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Athlete grade" htmlFor="nlb-grade" error={errors.grade?.message} hint={division ? `Optional · ${division.grades}` : "Optional"}>
-          <select id="nlb-grade" className="field" defaultValue="" {...register("grade")}>
-            <option value="">Skip for now</option>
-            {grades.map((grade) => (
-              <option key={grade} value={String(grade)}>
-                Grade {grade}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Town" htmlFor="nlb-town" error={errors.town?.message} hint="Optional">
-          <input id="nlb-town" autoComplete="address-level2" className="field" {...register("town")} />
-        </Field>
-      </div>
-
-      <p className="text-xs text-white/45">
-        Use a parent or guardian email. Do not include a child&apos;s full name or other sensitive details here. Official registration with
-        waiver and media consent opens separately — no payment is collected on this interest form.
-      </p>
-
-      <Btn type="submit" disabled={pending} className="w-full bg-[#e11d48] shadow-[0_12px_32px_-14px_rgba(225,29,72,0.85)] hover:bg-[#9f1239] sm:w-auto">
-        {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-        Submit division interest
-      </Btn>
-    </form>
-  );
+      <section>
+        <h3 className="text-lg font-bold">Event waiver</h3>
+        <p className="my-3 whitespace-pre-wrap text-white/85">{info.waiver}</p>
+        <label className="flex min-h-12 items-center gap-3"><input className="size-5 shrink-0" name="waiver" type="checkbox" required />I am the parent or legal guardian and agree to the waiver above.</label>
+        <label className="flex min-h-12 items-center gap-3"><input className="size-5 shrink-0" name="media" type="checkbox" />I allow 22 NEXT GEN to share event photos and videos of my child. (Optional)</label>
+      </section>
+      <button type="submit" disabled={busy || offline} className={btnClass({size:"lg"})}><LockKeyhole size={18} />{busy ? "Opening Stripe…" : "Pay $"+price+" with Stripe"}</button>
+    </>}
+    {group?.remaining===0 && <p role="status">This division is full.</p>}
+    {(error || offline) && <p role="alert" className="text-rose-200">{offline ? "Refreshing availability. Checkout is paused." : error}</p>}
+  </form>;
 }

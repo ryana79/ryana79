@@ -12,7 +12,7 @@ import {
 import type { EventRow } from "@/lib/types";
 
 describe("NJ Loves Ball public event", () => {
-  it("keeps venue, prices, and jotform unpublished in public copy", () => {
+  it("uses confirmed venue and pricing without a Jotform", () => {
     const event = asPublicNjLovesBall({
       ...NJ_LOVES_BALL_EVENT,
       venue_name: "Secret Stadium",
@@ -24,16 +24,16 @@ describe("NJ Loves Ball public event", () => {
       jotform_form_id: "250123456789012",
     });
     expect(event.slug).toBe(NJ_LOVES_BALL_SLUG);
-    expect(event.venue_name).toBeNull();
-    expect(event.city).toBeNull();
-    expect(event.price_cents).toBeNull();
-    expect(event.price_note).toBeNull();
+    expect(event.venue_name).toBe("Daniel P. Ryan Field");
+    expect(event.city).toBe("Monroe Township");
+    expect(event.price_cents).toBe(6500);
+    expect(event.price_note).toContain("$79");
     expect(event.jotform_url).toBeNull();
     expect(event.jotform_form_id).toBeNull();
     expect(event.registration_status).toBe("coming_soon");
-    expect(NJ_LOVES_BALL_COPY.lead).toBe("400 ATHLETES. THREE DIVISIONS. ONE STAGE.");
-    expect(NJ_LOVES_BALL_DIVISIONS).toHaveLength(3);
-    expect(NJ_LOVES_BALL_DIVISIONS.reduce((sum, d) => sum + d.capacity, 0)).toBe(400);
+    expect(NJ_LOVES_BALL_COPY.lead).toBe("750 ATHLETES. FIVE DIVISIONS. ONE STAGE.");
+    expect(NJ_LOVES_BALL_DIVISIONS).toHaveLength(5);
+    expect(NJ_LOVES_BALL_DIVISIONS.reduce((sum, d) => sum + d.capacity, 0)).toBe(750);
     expect(NJ_LOVES_BALL_FAQS.length).toBeGreaterThan(3);
   });
 
@@ -43,7 +43,7 @@ describe("NJ Loves Ball public event", () => {
     expect(mergeNjLovesBall([], { today: before }).map((e) => e.slug)).toEqual([NJ_LOVES_BALL_SLUG]);
     expect(mergeNjLovesBall([], { today: before, type: "showcase" })).toHaveLength(1);
     expect(mergeNjLovesBall([], { today: before, type: "combine" })).toHaveLength(0);
-    expect(mergeNjLovesBall([], { today: before, region: "Central Jersey" })).toHaveLength(0);
+    expect(mergeNjLovesBall([], { today: before, region: "Central Jersey" })).toHaveLength(1);
     expect(mergeNjLovesBall([], { today: after })).toEqual([]);
     expect(mergeNjLovesBall([], { past: true, today: after })).toHaveLength(1);
 

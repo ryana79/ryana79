@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Anton } from "next/font/google";
 import { CalendarDays, ChevronRight, Clock3, MapPin, Users } from "lucide-react";
-import { Badge } from "./cards";
 import { ButtonLink } from "./btn";
 import { TrackClick, TrackView } from "./track";
 import { Reveal, HeroItem, HeroStagger } from "./reveal";
@@ -9,12 +8,9 @@ import { NjLovesBallRegister } from "./nj-loves-ball-register";
 import { eventJsonLd, jsonLdString } from "@/lib/seo";
 import {
   NJ_LOVES_BALL_COPY,
-  NJ_LOVES_BALL_DIVISIONS,
   NJ_LOVES_BALL_FAQS,
   NJ_LOVES_BALL_FORMAT,
-  NJ_LOVES_BALL_MASTER_SCHEDULE,
   NJ_LOVES_BALL_RANKINGS,
-  NJ_LOVES_BALL_SESSION_BREAKDOWN,
   NJ_LOVES_BALL_SLUG,
 } from "@/lib/events/nj-loves-ball";
 import type { EventRow } from "@/lib/types";
@@ -43,7 +39,7 @@ export function NjLovesBallPage({ event }: { event: EventRow }) {
 
           <HeroStagger>
             <HeroItem>
-              <p className={styles.kicker}>{NJ_LOVES_BALL_COPY.presentedBy}</p>
+              <p className={styles.kicker}>{NJ_LOVES_BALL_COPY.locationNote}</p>
             </HeroItem>
             <HeroItem>
               <h1 id="nlb-title" className={`${anton.className} ${styles.brand}`}>
@@ -72,7 +68,7 @@ export function NjLovesBallPage({ event }: { event: EventRow }) {
                 </span>
                 <span>
                   <Users aria-hidden />
-                  {NJ_LOVES_BALL_COPY.gradesLabel}
+                  {NJ_LOVES_BALL_COPY.gradesLabel} · From $65
                 </span>
               </div>
             </HeroItem>
@@ -89,33 +85,20 @@ export function NjLovesBallPage({ event }: { event: EventRow }) {
         </div>
       </header>
 
-      <section className={styles.section} aria-labelledby="divisions-heading">
+      <section id="register" className={`${styles.section} ${styles.sectionAlt} scroll-mt-20`} aria-labelledby="register-heading">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <Reveal>
-            <p className={styles.kicker}>Three divisions</p>
-            <h2 id="divisions-heading" className={styles.title}>
-              Pick your stage
+            <p className={styles.kicker}>Five divisions</p>
+            <h2 id="register-heading" className={styles.title}>
+              Athlete registration
             </h2>
-            <p className={styles.blurb}>Each division has its own session window and capacity. Register interest for the band that matches the athlete&apos;s grade.</p>
+            <p className={styles.blurb}>{NJ_LOVES_BALL_COPY.ctaNote}</p>
           </Reveal>
-          <div className={styles.divisionGrid}>
-            {NJ_LOVES_BALL_DIVISIONS.map((division, index) => (
-              <Reveal key={division.id} delay={0.08 * index}>
-                <a href={`#register`} className={styles.division}>
-                  <Badge className="!border-[#e11d48]/40 !bg-[#e11d48]/15 !text-[#fda4af]">{division.grades}</Badge>
-                  <p className={styles.divisionName}>{division.name}</p>
-                  <p className={styles.divisionMeta}>
-                    <strong>{division.session}</strong>
-                    <br />
-                    Check-in {division.checkIn} · {division.capacity} athlete capacity
-                  </p>
-                  <span className="mt-auto pt-2 font-display text-sm font-bold uppercase tracking-[0.14em] text-[#fb7185]">
-                    Register interest →
-                  </span>
-                </a>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={0.1}>
+            <div className={styles.registerShell}>
+              <NjLovesBallRegister />
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -131,54 +114,6 @@ export function NjLovesBallPage({ event }: { event: EventRow }) {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className={styles.section} aria-labelledby="schedule-heading">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <Reveal>
-            <p className={styles.kicker}>Master schedule</p>
-            <h2 id="schedule-heading" className={styles.title}>
-              One day. Full slate.
-            </h2>
-            <p className={styles.blurb}>All times Eastern. Check-in opens before each division session.</p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <ol className={styles.scheduleList}>
-              {NJ_LOVES_BALL_MASTER_SCHEDULE.map((step) => (
-                <li key={`${step.time}-${step.title}`} className={styles.scheduleRow}>
-                  <span className={styles.scheduleTime}>{step.time}</span>
-                  <span>{step.title}</span>
-                </li>
-              ))}
-            </ol>
-          </Reveal>
-
-          <Reveal delay={0.15}>
-            <h3 className="mt-10 font-display text-3xl font-extrabold uppercase">Division session breakdown</h3>
-            <div className="mt-4 overflow-x-auto">
-              <table className={styles.breakdown}>
-                <thead>
-                  <tr>
-                    <th scope="col">Activity</th>
-                    <th scope="col">Youth</th>
-                    <th scope="col">Middle</th>
-                    <th scope="col">High school</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {NJ_LOVES_BALL_SESSION_BREAKDOWN.map((row) => (
-                    <tr key={`${row.activity}-${row.youth}`}>
-                      <td>{row.activity}</td>
-                      <td>{row.youth}</td>
-                      <td>{row.middle}</td>
-                      <td>{row.high}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </Reveal>
         </div>
       </section>
@@ -255,23 +190,6 @@ export function NjLovesBallPage({ event }: { event: EventRow }) {
                 <li key={item}>• {item}</li>
               ))}
             </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="register" className={`${styles.section} ${styles.sectionAlt} scroll-mt-20`} aria-labelledby="register-heading">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <Reveal>
-            <p className={styles.kicker}>Register</p>
-            <h2 id="register-heading" className={styles.title}>
-              Claim your division
-            </h2>
-            <p className={styles.blurb}>{NJ_LOVES_BALL_COPY.ctaNote}</p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className={styles.registerShell}>
-              <NjLovesBallRegister />
-            </div>
           </Reveal>
         </div>
       </section>

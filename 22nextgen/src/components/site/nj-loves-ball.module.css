@@ -12,10 +12,9 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: min(100svh, 52rem);
   display: flex;
   align-items: flex-end;
-  padding: 6.5rem 0 3.5rem;
+  padding: 2.5rem 0 3rem;
   background:
     radial-gradient(ellipse 80% 55% at 70% 20%, rgba(225, 29, 72, 0.35), transparent 58%),
     radial-gradient(ellipse 50% 40% at 15% 80%, rgba(159, 18, 57, 0.28), transparent 55%),
@@ -56,7 +55,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .pulse {
-    animation: pulseRing 5.5s ease-in-out infinite;
+    animation: pulseRing 1.2s ease-in-out 1;
   }
 }
 
@@ -179,115 +178,6 @@
   color: rgba(255, 255, 255, 0.68);
 }
 
-.divisionGrid {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1.75rem;
-}
-
-@media (min-width: 768px) {
-  .divisionGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.division {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding: 1.25rem 1.15rem 1.35rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 3px solid var(--valentine);
-  background: rgba(255, 255, 255, 0.03);
-  text-align: left;
-  transition: border-color 0.25s ease, background 0.25s ease;
-}
-
-.division:hover,
-.division:focus-visible {
-  border-color: rgba(225, 29, 72, 0.55);
-  background: rgba(225, 29, 72, 0.08);
-  outline: none;
-}
-
-.divisionName {
-  font-family: var(--font-barlow-condensed), sans-serif;
-  font-size: 2rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  line-height: 1;
-}
-
-.divisionMeta {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.95rem;
-}
-
-.divisionMeta strong {
-  color: #fff;
-  font-weight: 600;
-}
-
-.scheduleList {
-  margin-top: 1.5rem;
-  border-block: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.scheduleRow {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.95rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.scheduleRow:last-child {
-  border-bottom: 0;
-}
-
-@media (min-width: 640px) {
-  .scheduleRow {
-    grid-template-columns: 11rem 1fr;
-    gap: 1.5rem;
-    align-items: baseline;
-  }
-}
-
-.scheduleTime {
-  font-family: var(--font-barlow-condensed), sans-serif;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--valentine-soft);
-}
-
-.breakdown {
-  width: 100%;
-  margin-top: 1.75rem;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-
-.breakdown th,
-.breakdown td {
-  padding: 0.7rem 0.55rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  text-align: left;
-}
-
-.breakdown th {
-  font-family: var(--font-barlow-condensed), sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.breakdown td:first-child {
-  color: rgba(255, 255, 255, 0.85);
-}
-
 .formatGrid {
   display: grid;
   gap: 1.25rem;
@@ -377,11 +267,10 @@
 
 .registerShell {
   margin-top: 1.5rem;
-  padding: 1.35rem;
-  border: 1px solid rgba(225, 29, 72, 0.35);
-  background:
-    linear-gradient(145deg, rgba(225, 29, 72, 0.12), transparent 55%),
-    #0d0d0d;
+  padding: 1rem;
+  border: 1px solid #29496f;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #101e35, #060c16);
 }
 
 @media (min-width: 640px) {
@@ -428,4 +317,24 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Server-rendered reveal wrappers can retain their initial hidden style on hydration. */
+@media (prefers-reduced-motion: reduce) {
+  .page div[style*="opacity"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.registerShell :is(input:not([type="checkbox"], [type="radio"]), select) {
+  display: block;
+  min-height: 48px;
+  width: 100%;
+  font-size: 1rem;
+}
+
+.registerShell button {
+  max-width: 100%;
+  white-space: normal;
 }
