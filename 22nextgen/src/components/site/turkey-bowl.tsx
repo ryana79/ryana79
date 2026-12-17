@@ -6,7 +6,8 @@ import { Section } from "./section";
 import { InquiryForm } from "@/components/forms/inquiry-form";
 import { TrackView } from "./track";
 import { MediaImage } from "./media";
-import { MediaGallery } from "./media-gallery";
+import { TurkeyBowlGallery } from "./turkey-bowl-gallery";
+import album from "@/lib/events/turkey-bowl-photos.json";
 import { TurkeyBowlArt } from "./turkey-bowl-art";
 import { eventJsonLd, jsonLdString } from "@/lib/seo";
 import { TURKEY_BOWL_COPY, TURKEY_BOWL_SPONSORS } from "@/lib/events/turkey-bowl";
@@ -41,7 +42,7 @@ export function TurkeyBowlPage({ event }: { event: EventRow }) {
             </ul>
             <div className="mt-5 grid gap-2 sm:flex sm:flex-wrap">
               <ButtonLink href={`/combine-results?event=${event.id}`}>View results</ButtonLink>
-              {event.gallery.length > 0 && <ButtonLink href="#photos" variant="outline">View photos</ButtonLink>}
+              <ButtonLink href="#photos" variant="outline">View photos</ButtonLink>
             </div>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">{TURKEY_BOWL_COPY.intro}</p>
           </div>
@@ -65,7 +66,7 @@ export function TurkeyBowlPage({ event }: { event: EventRow }) {
 
       <Section className="!pb-28 !pt-8 sm:!pb-20 sm:!pt-14 md:!pb-24">
         <div id="check-in" className="scroll-mt-24">
-          {event.gallery.length > 0 && <div className="scroll-mt-24" id="photos"><MediaGallery items={event.gallery} /></div>}
+          <TurkeyBowlGallery album={album} existing={event.gallery} />
         </div>
 
         <section aria-labelledby="sponsors-heading" className="mt-14 sm:mt-16">
