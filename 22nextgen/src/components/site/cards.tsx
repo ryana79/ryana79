@@ -67,6 +67,7 @@ export function EventCard({ event, wide = false, past = false }: { event: EventR
           {past ? (
             <div className="grid gap-2">
               <ButtonLink href={`/events/${event.slug}`} variant="outline" className="relative z-20">Event recap</ButtonLink>
+              {event.slug === TURKEY_BOWL_SLUG && <ButtonLink href={`/events/${event.slug}#photos`} variant="outline" className="relative z-20">View photos</ButtonLink>}
               {event.event_type === "combine" && <ButtonLink className="relative z-20" href={`/combine-results?event=${event.id}`}>View results</ButtonLink>}
             </div>
           ) : closed ? (
