@@ -16,6 +16,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Refresh languages on Mondays or manual runs, otherwise reuse the published chart
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p profile
+          if [[ "$(date -u +%u)" == 1 || "$GITHUB_EVENT_NAME" == workflow_dispatch ]] ||
+             ! gh api "repos/$GITHUB_REPOSITORY/contents/languages.svg?ref=output" \
+               -H "Accept: application/vnd.github.raw+json" > profile/languages.svg; then
+            python3 .github/scripts/languages.py
+          fi
+
       - name: Generate snake SVGs
         uses: Platane/snk/svg-only@v3
         with:
@@ -30,6 +46,7 @@ jobs:
       # Keep only deploy-skip config here — not the Next.js app.
       - name: Stub Vercel skip config on output branch
         run: |
+          cp profile/languages.svg dist/languages.svg
           mkdir -p dist/22nextgen
           cat > dist/22nextgen/vercel.json <<'EOF'
           {
