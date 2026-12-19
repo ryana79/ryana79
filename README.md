@@ -46,13 +46,16 @@ I’m interested in how AI can serve the public good and how software can give p
 
 <sub>B.S. Computer Science · Rutgers University–New Brunswick · December 2026</sub>
 
-**[CS 440 · Introduction to Artificial Intelligence](https://github.com/ryana79/coursework-portfolio/tree/main/intro-to-ai)**<br/>
-When should a robot stop walking and take another sensor reading? Across 144 paired searches, the cost-aware policy averaged **198 moves** versus **871** for the baseline, using about three times as many readings.
+**[CS 440 · Robot search](https://github.com/ryana79/coursework-portfolio/tree/main/intro-to-ai#02--find-a-stationary-robot)**<br/>
+When is it worth stopping to take another sensor reading? On the same 72 ships, the cost-aware robot took **77% fewer moves** on average and used nearly three times as many readings.
+
+[![Average moves and sensor readings across 144 paired searches. Most likely cell used 870.6 moves and 32.8 readings. Lowest expected cost used 198.3 moves and 95.2 readings.](https://raw.githubusercontent.com/ryana79/coursework-portfolio/main/assets/robot-search.svg)](https://github.com/ryana79/coursework-portfolio/tree/main/intro-to-ai)
 
 **[CS 416 · Operating Systems Design](https://github.com/ryana79/coursework-portfolio/tree/main/operating-systems-design)**<br/>
-A user-level scheduler, virtual memory manager and file system written in C. The [81 file system checks](https://github.com/ryana79/coursework-portfolio/blob/main/operating-systems-design/rufs/selftest.c) cover everything from creating a directory to reading files after a remount.
+A scheduler, virtual memory manager and file system written in C. The [81 checks](https://github.com/ryana79/coursework-portfolio/blob/main/operating-systems-design/rufs/selftest.c) test the file system without a kernel mount, including whether files survive a remount.
 
-[Browse all eight courses →](https://github.com/ryana79/coursework-portfolio)
+**[Explore all eight courses →](https://github.com/ryana79/coursework-portfolio)**<br/>
+[Systems](https://github.com/ryana79/coursework-portfolio#systems)　·　[AI and algorithms](https://github.com/ryana79/coursework-portfolio#ai-and-algorithms)　·　[Data](https://github.com/ryana79/coursework-portfolio#data)　·　[Languages and numerical methods](https://github.com/ryana79/coursework-portfolio#languages-and-numerical-methods)
 
 ## GitHub activity
 
