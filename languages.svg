@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="306" viewBox="0 0 900 306" role="img" aria-labelledby="title desc">
+<title id="title">Languages in public repositories</title>
+<desc id="desc">Share of code bytes among selected languages. TypeScript 36.0%, Swift 27.0%, Python 13.8%, OCaml 7.2%, C 5.3%, JavaScript 3.2%, PLpgSQL 2.6%, Java 2.2%, Shell 1.1%, Bicep 0.8%, HCL 0.5%, MATLAB 0.4%</desc>
+<defs><linearGradient id="sky" x2="1" y2=".5"><stop stop-color="#10192f"/><stop offset="1" stop-color="#231e42"/></linearGradient></defs>
+<rect width="900" height="306" rx="18" fill="url(#sky)"/>
+<g font-family="Arial,sans-serif" fill="#f3f6ff">
+<text x="30" y="44" font-size="25" font-weight="bold">Languages</text>
+<text x="870" y="43" font-size="17" fill="#cbd1ee" text-anchor="end">Public repositories · selected languages by code size</text>
+<rect x="30.00" y="67" width="290.43" height="17" rx="4.0" fill="#65b5ff"/>
+<circle cx="36" cy="120" r="6" fill="#65b5ff"/>
+<text x="53" y="126" font-size="20">TypeScript</text>
+<text x="294" y="126" text-anchor="end" font-size="19" fill="#cbd1ee">36.0%</text>
+<rect x="323.43" y="67" width="218.09" height="17" rx="4.0" fill="#ff8968"/>
+<circle cx="36" cy="166" r="6" fill="#ff8968"/>
+<text x="53" y="172" font-size="20">Swift</text>
+<text x="294" y="172" text-anchor="end" font-size="19" fill="#cbd1ee">27.0%</text>
+<rect x="544.52" y="67" width="111.26" height="17" rx="4.0" fill="#ffdb73"/>
+<circle cx="36" cy="212" r="6" fill="#ffdb73"/>
+<text x="53" y="218" font-size="20">Python</text>
+<text x="294" y="218" text-anchor="end" font-size="19" fill="#cbd1ee">13.8%</text>
+<rect x="658.78" y="67" width="57.71" height="17" rx="4.0" fill="#ef9d58"/>
+<circle cx="36" cy="258" r="6" fill="#ef9d58"/>
+<text x="53" y="264" font-size="20">OCaml</text>
+<text x="294" y="264" text-anchor="end" font-size="19" fill="#cbd1ee">7.2%</text>
+<rect x="719.49" y="67" width="42.65" height="17" rx="4.0" fill="#baa5ff"/>
+<circle cx="322" cy="120" r="6" fill="#baa5ff"/>
+<text x="339" y="126" font-size="20">C</text>
+<text x="580" y="126" text-anchor="end" font-size="19" fill="#cbd1ee">5.3%</text>
+<rect x="765.14" y="67" width="25.58" height="17" rx="4.0" fill="#f4eb83"/>
+<circle cx="322" cy="166" r="6" fill="#f4eb83"/>
+<text x="339" y="172" font-size="20">JavaScript</text>
+<text x="580" y="172" text-anchor="end" font-size="19" fill="#cbd1ee">3.2%</text>
+<rect x="793.72" y="67" width="20.86" height="17" rx="4.0" fill="#71e3c8"/>
+<circle cx="322" cy="212" r="6" fill="#71e3c8"/>
+<text x="339" y="218" font-size="20">PLpgSQL</text>
+<text x="580" y="218" text-anchor="end" font-size="19" fill="#cbd1ee">2.6%</text>
+<rect x="817.58" y="67" width="17.78" height="17" rx="4.0" fill="#88c7ff"/>
+<circle cx="322" cy="258" r="6" fill="#88c7ff"/>
+<text x="339" y="264" font-size="20">Java</text>
+<text x="580" y="264" text-anchor="end" font-size="19" fill="#cbd1ee">2.2%</text>
+<rect x="838.36" y="67" width="8.74" height="17" rx="4.0" fill="#ef9ee1"/>
+<circle cx="608" cy="120" r="6" fill="#ef9ee1"/>
+<text x="625" y="126" font-size="20">Shell</text>
+<text x="866" y="126" text-anchor="end" font-size="19" fill="#cbd1ee">1.1%</text>
+<rect x="850.10" y="67" width="6.51" height="17" rx="3.3" fill="#a3dc88"/>
+<circle cx="608" cy="166" r="6" fill="#a3dc88"/>
+<text x="625" y="172" font-size="20">Bicep</text>
+<text x="866" y="172" text-anchor="end" font-size="19" fill="#cbd1ee">0.8%</text>
+<rect x="859.61" y="67" width="4.21" height="17" rx="2.1" fill="#faaf83"/>
+<circle cx="608" cy="212" r="6" fill="#faaf83"/>
+<text x="625" y="218" font-size="20">HCL</text>
+<text x="866" y="218" text-anchor="end" font-size="19" fill="#cbd1ee">0.5%</text>
+<rect x="866.82" y="67" width="3.18" height="17" rx="1.6" fill="#aeaffe"/>
+<circle cx="608" cy="258" r="6" fill="#aeaffe"/>
+<text x="625" y="264" font-size="20">MATLAB</text>
+<text x="866" y="264" text-anchor="end" font-size="19" fill="#cbd1ee">0.4%</text>
+</g></svg>
