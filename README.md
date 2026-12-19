@@ -57,6 +57,8 @@ A scheduler, virtual memory manager and file system written in C. The [81 checks
 **[Explore all eight courses →](https://github.com/ryana79/coursework-portfolio)**<br/>
 [Systems](https://github.com/ryana79/coursework-portfolio#systems)　·　[AI and algorithms](https://github.com/ryana79/coursework-portfolio#ai-and-algorithms)　·　[Data](https://github.com/ryana79/coursework-portfolio#data)　·　[Languages and numerical methods](https://github.com/ryana79/coursework-portfolio#languages-and-numerical-methods)
 
+[![Languages by code size across selected languages in public, non-fork repositories](https://raw.githubusercontent.com/ryana79/ryana79/output/languages.svg)](https://github.com/ryana79?tab=repositories)
+
 ## GitHub activity
 
 <p align="center">
