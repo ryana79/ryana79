@@ -36,9 +36,23 @@ I’m interested in how AI can serve the public good and how software can give p
       <p><a href="https://platformcontrolroom.com/"><b>Live demo ↗</b></a> · <a href="https://github.com/ryana79/platform-control-room">Code</a></p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://inferenceops.pages.dev/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/inferenceops.webp" width="100%" alt="Explore recorded prediction latency in InferenceOps" /></a>
+      <h3><a href="https://inferenceops.pages.dev/">InferenceOps</a></h3>
+      <p>Investigate a 139 ms latency spike, compare two robot search models and replay a manual canary rollout using recorded Kubernetes tests.</p>
+      <sub>Kubernetes · Prometheus · MLflow</sub>
+      <p><a href="https://inferenceops.pages.dev/"><b>Interactive demo ↗</b></a> · <a href="https://inferenceops.pages.dev/#load">Load tests</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://ryanamir.online/projects/cardwise/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/cardwise.webp" width="100%" alt="Explore CardWise" /></a>
+      <h3><a href="https://ryanamir.online/projects/cardwise/">CardWise</a></h3>
+      <p>See which card in your wallet earns the most on a purchase.</p>
+      <sub>Next.js · TypeScript · Vercel</sub>
+      <p><a href="https://cardwise-alpha.vercel.app/"><b>Try the demo wallet ↗</b></a> · <a href="https://ryanamir.online/projects/cardwise/">Case study</a></p>
+    </td>
+  </tr>
 </table>
-
-**[CardWise](https://ryanamir.online/projects/cardwise/)** · See which card in your wallet earns the most on a purchase. [Try the demo wallet ↗](https://cardwise-alpha.vercel.app/)
 
 [Incident Postmortem Manager](https://github.com/ryana79/incident-postmortem-manager) · [Serverless User Manager](https://github.com/ryana79/azure-serverless-user-management) · [NotchPro for macOS](https://github.com/ryana79/notch-app)
 
