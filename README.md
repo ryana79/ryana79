@@ -38,11 +38,11 @@ I’m interested in how AI can serve the public good and how software can give p
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://inferenceops.pages.dev/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/inferenceops.webp" width="100%" alt="Explore recorded prediction latency in InferenceOps" /></a>
+      <a href="https://inferenceops.pages.dev/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/inferenceops-replay.png" width="100%" alt="InferenceOps dashboard showing NYC taxi latency and prediction error with a robot search tab" /></a>
       <h3><a href="https://inferenceops.pages.dev/">InferenceOps</a></h3>
-      <p>Investigate a 139 ms latency spike, compare two robot search models and replay a manual canary rollout using recorded Kubernetes tests.</p>
+      <p>I served NYC taxi trip estimates and robot search predictions on Kubernetes. Separate local k6 runs measured p99 latency of <b>14.58 ms</b> for 1,109 trips and <b>9.09 ms</b> for 1,201 robot requests.</p>
       <sub>Kubernetes · Prometheus · MLflow</sub>
-      <p><a href="https://inferenceops.pages.dev/"><b>Interactive demo ↗</b></a> · <a href="https://inferenceops.pages.dev/#load">Load tests</a></p>
+      <p><a href="https://inferenceops.pages.dev/#taxi"><b>NYC taxi ↗</b></a> · <a href="https://inferenceops.pages.dev/#robot">Robot search ↗</a></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://ryanamir.online/projects/cardwise/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/cardwise.webp" width="100%" alt="Explore CardWise" /></a>
@@ -58,7 +58,7 @@ I’m interested in how AI can serve the public good and how software can give p
 
 ## Rutgers computer science
 
-<sub>B.S. Computer Science · Rutgers University–New Brunswick · December 2026</sub>
+<sub>B.S. Computer Science · Rutgers University–New Brunswick · Graduated December 2026</sub>
 
 **[CS 440 · Robot search](https://github.com/ryana79/coursework-portfolio/tree/main/intro-to-ai#02--find-a-stationary-robot)**<br/>
 When is it worth stopping to take another sensor reading? On the same 72 ships, the cost-aware robot took **77% fewer moves** on average and used nearly three times as many readings.
