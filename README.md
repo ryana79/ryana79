@@ -19,21 +19,25 @@ I’m interested in how AI can serve the public good and how software can give p
 
 ## Featured projects
 
+**[Platform Control Room](https://github.com/ryana79/platform-control-room#replica-recovery-lab)** · How fast can a controller recover a workload? In five isolated Kubernetes runs, my Go controller restored the deployment in a median of **1.99 seconds**. [See the five measurements](https://github.com/ryana79/platform-control-room/actions/runs/50542057817).
+
+[Compare inference latency](https://inferenceops.pages.dev/)　·　[Trace a sample Azure resource](https://ryanamir.online/lab/cloudpulse/)
+
 <table>
   <tr>
-    <td width="50%" valign="top">
-      <a href="https://ryanamir.online/lab/cloudpulse/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/cloudpulse.webp" width="100%" alt="Explore the CloudPulse architecture lab" /></a>
-      <h3><a href="https://github.com/ryana79/cloudpulse-azure-optimizer">CloudPulse</a></h3>
-      <p>Trace unusual Azure spending to the resources behind it. Explore a sample deployment in the interactive lab.</p>
-      <sub>FastAPI · Next.js · Entra ID</sub>
-      <p><a href="https://ryanamir.online/lab/cloudpulse/"><b>Architecture lab ↗</b></a> · <a href="https://cloudpulse-ai.com/">Live app</a> · <a href="https://github.com/ryana79/cloudpulse-azure-optimizer">Code</a></p>
-    </td>
     <td width="50%" valign="top">
       <a href="https://platformcontrolroom.com/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/platform.webp" width="100%" alt="Open the Platform Control Room dashboard" /></a>
       <h3><a href="https://github.com/ryana79/platform-control-room">Platform Control Room</a></h3>
       <p>Turn a workload request into deployment files and check them against policy before a release.</p>
       <sub>Terraform · Helm · Argo CD</sub>
       <p><a href="https://platformcontrolroom.com/"><b>Live demo ↗</b></a> · <a href="https://github.com/ryana79/platform-control-room">Code</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://ryanamir.online/lab/cloudpulse/"><img src="https://raw.githubusercontent.com/ryana79/ryan-amir-portfolio/main/images/cloudpulse.webp" width="100%" alt="Explore the CloudPulse architecture lab" /></a>
+      <h3><a href="https://github.com/ryana79/cloudpulse-azure-optimizer">CloudPulse</a></h3>
+      <p>Trace unusual Azure spending to the resources behind it. Explore a sample deployment in the interactive lab.</p>
+      <sub>FastAPI · Next.js · Entra ID</sub>
+      <p><a href="https://ryanamir.online/lab/cloudpulse/"><b>Architecture lab ↗</b></a> · <a href="https://cloudpulse-ai.com/">Live app</a> · <a href="https://github.com/ryana79/cloudpulse-azure-optimizer">Code</a></p>
     </td>
   </tr>
   <tr>
