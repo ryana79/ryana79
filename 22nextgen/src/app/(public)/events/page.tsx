@@ -1,3 +1,4 @@
+import {todayInNJ} from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarX2 } from "lucide-react";
@@ -6,7 +7,7 @@ import { CalendarEventCard } from "@/components/site/event-calendar";
 import { EmptyState, PageHero, Section } from "@/components/site/section";
 import { listEvents } from "@/lib/data/public";
 import { mergeTurkeyBowl } from "@/lib/events/turkey-bowl";
-import { mergeNjLovesBall, NJ_LOVES_BALL_COPY, NJ_LOVES_BALL_SLUG } from "@/lib/events/nj-loves-ball";
+import { mergeNjLovesBall } from "@/lib/events/nj-loves-ball";
 import { calendarEvent, isCalendar2027, mergeCalendarEvents } from "@/lib/events/calendar-2027";
 import { EVENT_TYPES, REGIONS } from "@/lib/site";
 import { Filters } from "@/components/site/family";
@@ -26,6 +27,7 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
   const type = EVENT_TYPES.some((t) => t.value === sp.type) ? sp.type : undefined;
   const region = REGIONS.includes(sp.region as (typeof REGIONS)[number]) ? sp.region : undefined;
   const past = sp.when === "past";
+  const showProgram=past === (todayInNJ()>"2027-02-28") && (!type||type==="skills_session") && (!region||region==="Central Jersey");
   const events = mergeCalendarEvents(
     mergeNjLovesBall(mergeTurkeyBowl(await listEvents({ type, region, past }), { type, region, past }), { type, region, past }),
     { type, region, past },
@@ -63,16 +65,9 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
               </select></label>
             </Filters>
           </form>
-          {!past && !type && !region && (
+          {showProgram && (
             <div className="grid gap-3">
-              <Link href={`/events/${NJ_LOVES_BALL_SLUG}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-400/30 bg-rose-950/40 p-4 hover:border-rose-300">
-                <div>
-                  <strong className="font-display text-2xl uppercase">{NJ_LOVES_BALL_COPY.brand}</strong>
-                  <p className="mt-1 text-sm text-white/80">{NJ_LOVES_BALL_COPY.dateLabel} · {NJ_LOVES_BALL_COPY.locationLabel} · {NJ_LOVES_BALL_COPY.gradesLabel}</p>
-                </div>
-                <span className="font-semibold text-rose-300">Registration &amp; pricing →</span>
-              </Link>
-              <Link href="/#iced-out-schedule" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-300/25 bg-blue-950/50 p-4 hover:border-sky-300">
+              <Link href="/events/iced-out#iced-out-schedule" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-300/25 bg-blue-950/50 p-4 hover:border-sky-300">
                 <div><strong className="font-display text-2xl uppercase">ICED OUT · Football training</strong>
                   <p className="mt-1 text-sm text-white/80">{ICED_OUT.dates} · {ICED_OUT.location} · Grades 2–12</p></div>
                 <span className="font-semibold text-sky-300">Schedule &amp; pricing →</span>
@@ -85,7 +80,7 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
             const calendar = calendarEvent(e.slug);
             return isCalendar2027(e.slug) && calendar ? <CalendarEventCard key={e.id} event={calendar} /> : <EventCard key={e.id} event={e} past={past} />;
           })}</div>
-        ) : (
+        ) : showProgram ? null : (
           <EmptyState
             icon={<CalendarX2 className="size-6" />}
             title={past ? "No past events to show" : "No events match right now"}

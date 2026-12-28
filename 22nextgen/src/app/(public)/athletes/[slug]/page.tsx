@@ -66,7 +66,6 @@ export default async function AthletePage({ params }: { params: Promise<{ slug: 
     { label: "Weight", value: formatWeight(a.weight_lb) ?? "" },
     { label: "Team", value: a.team ?? "" },
     { label: "School", value: a.school_public ?? "" },
-    { label: "Hometown", value: [a.town, a.state].filter(Boolean).join(", ") },
     { label: "Region", value: a.region ?? "" },
   ].filter((f) => f.value);
 

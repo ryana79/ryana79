@@ -2,7 +2,7 @@ import { calendarEvent } from "@/lib/events/calendar-2027";
 import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
 import { ICED_OUT as program } from "@/lib/events/iced-out";
-import { NJ_LOVES_BALL_SLUG } from "@/lib/events/nj-loves-ball";
+
 import { dateParts } from "@/lib/format";
 import type { EventRow } from "@/lib/types";
 import { Btn, ButtonLink } from "./btn";
@@ -53,7 +53,7 @@ export function FamilyEvents({ events }: { events: EventRow[] }) {
                 </div>
                 <div className="flex-1 border-l border-white/15 pl-4 sm:pl-8">
                   <h3 className="font-display text-xl font-bold uppercase leading-tight group-hover:text-sky-300 sm:text-3xl">{event.title}</h3>
-                  <p className="mt-1 text-sm text-white/70">{entry?.endDate ? entry.dateLabel : event.event_date?.slice(0, 4)} · {event.slug === NJ_LOVES_BALL_SLUG ? "Registration & pricing" : event.registration_status === "coming_soon" ? "Registration coming soon" : "View details"}</p>
+                  <p className="mt-1 text-sm text-white/70">{entry?.endDate ? entry.dateLabel : event.event_date?.slice(0, 4)} · {event.registration_status === "coming_soon" ? "Registration coming soon" : "View details"}</p>
                 </div>
                 <ArrowUpRight className="mr-2 size-5 shrink-0 text-sky-300" aria-hidden />
               </Link>
@@ -94,13 +94,13 @@ const questions = [
   ["How do I reach the team?", <>Send a message through our <Link href="/contact">contact form</Link>. Please leave out children’s personal details.</>],
 ] as const;
 
-export function FamilyQuestions() {
+export function FamilyQuestions({programOnly=false}:{programOnly?:boolean}) {
   return (
     <section id="faq" className="bg-[#edf6ff] text-[#061529]">
       <div className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_2fr] lg:py-16">
         <h2 className="display-xl text-4xl italic sm:text-5xl">Parent FAQs</h2>
         <div className="divide-y divide-slate-300 border-y border-slate-300">
-          {questions.map(([question, answer]) => (
+          {(programOnly?questions.slice(0,4):questions.slice(4)).map(([question, answer]) => (
             <details key={question} className="family-fold">
               <summary className="py-3">{question}</summary>
               <div className="leading-relaxed text-slate-700 [&_a]:font-semibold [&_a]:text-blue-800 [&_a]:underline">{answer}</div>

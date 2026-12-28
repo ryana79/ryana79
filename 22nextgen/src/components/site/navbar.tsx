@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { CalendarDays, ChevronDown, ChevronRight, House, Menu, Trophy, Users, X } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ICED_OUT } from "@/lib/events/iced-out";
+
 import { NAV } from "@/lib/site";
 import { ShareProfile } from "./share-profile";
 import { Wordmark } from "./logo";
@@ -47,7 +47,7 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
           <div className="flex items-center gap-2">
             {path.startsWith("/athletes/") && <ShareProfile compact />}
             <ButtonLink href={signedIn ? "/dashboard" : "/login"} variant="ghost" className="px-3">{signedIn ? "Dashboard" : "Log in"}</ButtonLink>
-            <ButtonLink href={ICED_OUT.signupUrl} external className="hidden lg:flex">Register</ButtonLink>
+            <ButtonLink href="/events" className="hidden lg:flex">Find an event</ButtonLink>
           </div>
         </div>
       </header>
@@ -63,7 +63,7 @@ export function Navbar({ signedIn }: { signedIn: boolean }) {
           <SheetClose aria-label="Close menu" className="grid size-11 place-items-center"><X /></SheetClose>
         </div>
         <nav aria-label="More pages">{items}</nav>
-        <ButtonLink href={ICED_OUT.signupUrl} external onClick={() => setOpen(false)}>Register for ICED OUT</ButtonLink>
+        <ButtonLink href="/events" onClick={() => setOpen(false)}>Find an event</ButtonLink>
         <ButtonLink href="/register" variant="outline" onClick={() => setOpen(false)}>Create parent account</ButtonLink>
       </SheetContent>
     </Sheet>

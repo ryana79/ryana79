@@ -81,6 +81,7 @@ export type AthleteRow = {
   awards: string[];
   achievements: string[];
   bio: string | null;
+  recruiting_interests?: string | null;
   profile_status: "draft" | "pending_review" | "approved" | "rejected" | "archived";
   featured: boolean;
   featured_rank: number | null;
@@ -159,6 +160,7 @@ export type RankingRow = {
 
 export type HomepageSettings = {
   hero: {
+    start_day?: string; end_day?: string;
     enabled: boolean;
     headline: string;
     subhead: string;

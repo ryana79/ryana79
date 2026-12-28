@@ -16,11 +16,11 @@ import { BRAND } from "@/lib/site";
 
 export function Hero({ hero }: { hero: HomepageSettings["hero"] }) {
   return (
-    <section className="hero-glow grain relative isolate flex min-h-[100svh] items-end overflow-hidden pb-16 pt-28 sm:items-center sm:pb-24">
+    <section className="hero-glow grain relative isolate flex min-h-[70svh] items-end overflow-hidden pb-16 pt-28 sm:items-center sm:pb-24">
       {hero.background_image_path ? (
         <div className="absolute inset-0 -z-10">
           <MediaImage path={hero.background_image_path} alt="" sizes="100vw" priority className="opacity-60" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-[#080808]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-[#080808]" />
         </div>
       ) : null}
       <div className="yard-lines absolute inset-0 -z-10" aria-hidden />
@@ -32,7 +32,7 @@ export function Hero({ hero }: { hero: HomepageSettings["hero"] }) {
             <p className="eyebrow mb-5 flex items-center gap-3"><span className="h-px w-10 bg-brand" /> {BRAND.company}</p>
           </HeroItem>
           <HeroItem>
-            <h1 className="display-xl text-[5.2rem] sm:text-[9rem] lg:text-[12.5rem]">{hero.headline}</h1>
+            <h1 className="display-xl max-w-5xl text-[clamp(3.25rem,10vw,9rem)] leading-[0.95] italic [overflow-wrap:anywhere]">{hero.headline}</h1>
           </HeroItem>
           <HeroItem>
             <p className="mt-2 font-display text-2xl font-bold uppercase tracking-[0.18em] text-brand sm:text-4xl">{hero.subhead}</p>
@@ -48,7 +48,7 @@ export function Hero({ hero }: { hero: HomepageSettings["hero"] }) {
           </HeroItem>
         </HeroStagger>
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#080808] to-transparent" aria-hidden />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#080808] to-transparent" aria-hidden />
     </section>
   );
 }

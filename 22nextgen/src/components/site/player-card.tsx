@@ -13,7 +13,7 @@ export function PlayerCard({ athlete, metrics, rankBadge }: {
   rankBadge?: { label: string } | null;
 }) {
   const name = athleteName(athlete);
-  const location = athlete.town && athlete.state ? `${athlete.town}, ${athlete.state}` : athlete.region;
+  const location = athlete.region;
   return (
     <div id="player-card" className="relative isolate grid scroll-mt-24 overflow-hidden rounded-2xl border border-sky-300/25 bg-[#071528] shadow-xl md:grid-cols-[36%_1fr]">
       <div className="relative mx-auto aspect-[4/5] w-full max-w-md max-md:max-h-[max(44svh,min(100vw-2.5rem,28rem))] self-center overflow-hidden">

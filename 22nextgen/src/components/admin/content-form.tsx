@@ -45,6 +45,9 @@ export function ContentForm({ initial }: { initial: SiteContentInput }) {
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       <Panel title="Homepage hero" actions={<label className="flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[#147dff]" {...register("hero.enabled")} />Visible</label>}>
         <div className="grid gap-4 md:grid-cols-2">
+          <label>First day (New Jersey)<input type="date" className="field" {...register("hero.start_day")}/></label>
+          <label>Last day, inclusive<input type="date" className="field" {...register("hero.end_day")}/></label>
+          <p className="text-sm md:col-span-2">Set both dates to feature this story. Outside this window visitors see the general football homepage. Saving replaces the current feature.</p>
           <Field label="Headline" htmlFor="c-h" error={e.hero?.headline?.message}><input id="c-h" className="field" {...register("hero.headline")} /></Field>
           <Field label="Sub-headline" htmlFor="c-sh" error={e.hero?.subhead?.message}><input id="c-sh" className="field" {...register("hero.subhead")} /></Field>
           <Field label="Tagline" htmlFor="c-tl" className="md:col-span-2"><input id="c-tl" className="field" {...register("hero.tagline")} /></Field>

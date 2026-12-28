@@ -26,7 +26,7 @@ export default async function PartnersPage() {
           <div className="space-y-12">
             {tiers.map((t) => (
               <div key={t.value}>
-                <h2 className="mb-4 font-display text-2xl font-bold uppercase tracking-[0.14em] text-white/60">{labelFor(SPONSOR_TIERS, t.value)} partners</h2>
+                <h2 className="mb-4 font-display text-2xl font-bold uppercase tracking-[0.14em] text-white/60">{t.value==="partner"?"Partners":labelFor(SPONSOR_TIERS, t.value)+" partners"}</h2>
                 <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{t.items.map((s) => <li key={s.id}><SponsorLogo sponsor={s} size="lg" />{s.description ? <p className="mt-2 line-clamp-3 text-xs text-white/50">{s.description}</p> : null}</li>)}</ul>
               </div>
             ))}

@@ -43,7 +43,7 @@ export function Footer({ contact }: { contact: ContactSettings }) {
           <h2 className="eyebrow mb-4 !text-xs">Company</h2>
           <ul className="space-y-2.5 text-sm text-white/70">
             <li><Link className="hover:text-white" href="/about">About</Link></li>
-            <li><Link className="hover:text-white" href="/membership">NEXT GEN+</Link></li>
+            <li><Link className="hover:text-white" href="/membership">Free family tools</Link></li>
             <li><Link className="hover:text-white" href="/partners">Partners</Link></li>
             <li><Link className="hover:text-white" href="/contact">Contact</Link></li>
           </ul>

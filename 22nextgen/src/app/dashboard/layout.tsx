@@ -13,7 +13,6 @@ const LINKS = [
   ["/dashboard/athletes", "My athletes"],
   ["/dashboard/results", "Results"],
   ["/dashboard/events", "Events"],
-  ["/dashboard/membership", "Membership"],
   ["/dashboard/media", "Media"],
 ] as const;
 
@@ -25,13 +24,25 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="border-b border-white/10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Wordmark />
-          <form action={signOut}><button className="text-sm text-white/60 hover:text-white">Sign out</button></form>
+          <form action={signOut}>
+            <button className="text-sm text-white/60 hover:text-white">Sign out</button>
+          </form>
         </div>
         <nav aria-label="Dashboard" className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2 text-sm">
-          {LINKS.map(([href, label]) => <Link key={href} href={href} className="whitespace-nowrap rounded-md px-3 py-1.5 text-white/65 hover:bg-white/10 hover:text-white">{label}</Link>)}
+          {LINKS.map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              className="whitespace-nowrap rounded-md px-3 py-1.5 text-white/65 hover:bg-white/10 hover:text-white"
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
       </header>
-      <main id="main" className="mx-auto max-w-6xl px-4 py-10">{children}</main>
+      <main id="main" className="mx-auto max-w-6xl px-4 py-10">
+        {children}
+      </main>
     </div>
   );
 }

@@ -27,6 +27,7 @@ const section = z.object({ enabled: z.boolean().default(true), title: text(120),
 
 export const siteContentSchema = z.object({
   hero: z.object({
+    start_day:z.union([z.iso.date(),z.literal("")]).optional(), end_day:z.union([z.iso.date(),z.literal("")]).optional(),
     enabled: z.boolean().default(true),
     headline: text(80),
     subhead: text(120),

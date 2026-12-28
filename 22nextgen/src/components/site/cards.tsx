@@ -166,7 +166,7 @@ export function SponsorLogo({ sponsor, size = "md" }: { sponsor: SponsorRow; siz
   const content = (
     <div className={cn("card-surface card-hover relative flex items-center justify-center bg-white/[0.03] p-4", size === "lg" ? "h-36" : "h-24")}>
       {sponsor.logo_path ? (
-        <div className="relative size-full">
+        <div className={cn("relative size-full",/mazza/i.test(sponsor.name)&&"rounded bg-white")}>
           <MediaImage path={sponsor.logo_path} alt={`${sponsor.name} logo`} sizes="240px" className="!object-contain" />
         </div>
       ) : (

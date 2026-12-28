@@ -13,6 +13,7 @@ export async function saveSiteContent(input: unknown): Promise<ActionResult> {
     const parsed = siteContentSchema.safeParse(input);
     if (!parsed.success) return fail("Please fix the highlighted fields.", fieldErrorsFrom(parsed.error));
     const v = parsed.data;
+    if (!!v.hero.start_day !== !!v.hero.end_day || (v.hero.start_day ?? "") > (v.hero.end_day ?? "")) return fail("Choose a valid first and last day for the homepage feature.");
     const { membership_section, membership, contact, sponsor_packages, ...homepageSections } = v;
     const now = new Date().toISOString();
     const rows = [

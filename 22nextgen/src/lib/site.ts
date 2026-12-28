@@ -14,7 +14,7 @@ export const NAV = [
   { label: "Contact", href: "/contact" },
   { label: "News", href: "/news" },
   { label: "Partners", href: "/partners" },
-  { label: "NEXT GEN+", href: "/membership" },
+  { label: "Free family tools", href: "/membership" },
 ];
 
 export const EVENT_TYPES = [
